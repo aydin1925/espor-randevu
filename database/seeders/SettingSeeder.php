@@ -12,7 +12,7 @@ class SettingSeeder extends Seeder
         $settings = [
             [
                 'key' => 'daily_quota_hours',
-                'value' => '3',
+                'value' => '24',
                 'type' => 'int',
                 'group' => 'reservation',
                 'label' => 'Öğrenci başına günlük en fazla saat',
@@ -26,7 +26,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'max_reservation_hours',
-                'value' => '3',
+                'value' => '6',
                 'type' => 'int',
                 'group' => 'reservation',
                 'label' => 'En uzun randevu süresi (saat)',
@@ -40,7 +40,7 @@ class SettingSeeder extends Seeder
             ],
             [
                 'key' => 'pending_expire_hours',
-                'value' => '24',
+                'value' => '12',
                 'type' => 'int',
                 'group' => 'reservation',
                 'label' => 'Karara bağlanmayan talep kaç saat sonra düşer',
