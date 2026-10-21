@@ -51,6 +51,19 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     use HasFactory, Notifiable, PasskeyAuthenticatable, SoftDeletes, TwoFactorAuthenticatable;
 
     /**
+     * Yeni olusturulan modelde de gecerli olan varsayilanlar.
+     * Bunlar olmadan veritabani varsayilani yalnizca kayittan SONRA,
+     * model yeniden okundugunda gecerli olur; araya giren yetki
+     * kontrolleri bos deger gorur.
+     *
+     * @var array<string, mixed>
+     */
+    protected $attributes = [
+        'role' => 'student',
+        'is_active' => true,
+    ];
+
+    /**
      * Get the attributes that should be cast.
      *
      * @return array<string, string>

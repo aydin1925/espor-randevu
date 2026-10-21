@@ -16,6 +16,14 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
+
+                @if (auth()->user()->isStaff())
+                    <flux:sidebar.group :heading="__('Yönetim')" class="grid">
+                        <flux:sidebar.item icon="computer-desktop" :href="route('panel.devices.index')" :current="request()->routeIs('panel.devices.*')" wire:navigate>
+                            {{ __('Cihazlar') }}
+                        </flux:sidebar.item>
+                    </flux:sidebar.group>
+                @endif
             </flux:sidebar.nav>
 
             <flux:spacer />

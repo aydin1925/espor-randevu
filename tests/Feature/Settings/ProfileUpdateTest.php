@@ -69,7 +69,7 @@ class ProfileUpdateTest extends TestCase
             ->assertHasNoErrors()
             ->assertRedirect('/');
 
-        $this->assertNull($user->fresh());
+        $this->assertSoftDeleted($user); // KVKK: hesap yok edilmez, yumusak silinir
         $this->assertFalse(auth()->check());
     }
 

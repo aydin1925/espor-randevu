@@ -1,11 +1,42 @@
 <?php
 
+use App\Livewire\Admin\Devices\Index as DeviceIndex;
 use Illuminate\Support\Facades\Route;
 
+/*
+|--------------------------------------------------------------------------
+| Herkese acik
+|--------------------------------------------------------------------------
+*/
+
 Route::view('/', 'welcome')->name('home');
+
+/*
+|--------------------------------------------------------------------------
+| Giris yapmis kullanicilar (ogrenci + personel)
+|--------------------------------------------------------------------------
+*/
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 });
+
+/*
+|--------------------------------------------------------------------------
+| Yonetim paneli (sadece superadmin ve admin)
+|--------------------------------------------------------------------------
+|
+| 'staff' middleware'i ogrencileri ve askiya alinmis hesaplari disarida tutar.
+|
+*/
+
+Route::middleware(['auth', 'verified', 'staff'])
+    ->prefix('panel')
+    ->name('panel.')
+    ->group(function () {
+        Route::redirect('/', '/panel/cihazlar');
+
+        Route::livewire('cihazlar', DeviceIndex::class)->name('devices.index');
+    });
 
 require __DIR__.'/settings.php';
