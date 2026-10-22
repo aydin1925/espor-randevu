@@ -122,6 +122,19 @@ Tasarım birkaç turda sadeleşti: cihaz × saat matrisi yerine **saat kutuları
 - `AvailabilityService`: `hourlyAvailability()` ve `requiredDeviceCount()` eklendi.
 - 14 test. **Toplam paket: 85/85 geçiyor.**
 
+### 11 — 22.10.2026 · Yönetici onay ekranı
+
+- `/panel/randevular`: bekleyen talepler, filtre (bekleyenler / tümü), sayfalama.
+- Her kart: öğrenci, saat aralığı, süre, atanan cihaz kodları, grup üyeleri, not.
+- Onayla / gerekçeli reddet. Gerekçe boşsa pencere kapanmıyor, yazılan metin durmaya devam ediyor.
+- İlişkili kayıtlar tek sorguda çekiliyor (`with(...)`) — liste 15 satır olduğunda
+  her satır için ayrı sorgu açılmasın diye.
+- **Testin yakaladığı tasarım hatası:** `ReservationPolicy::decide` hem yetkiyi
+  hem talebin durumunu kontrol ediyordu. Bayat sayfadan onaylamaya çalışan ikinci
+  yönetici "yetkin yok" (403) alıyordu; doğru mesaj "zaten karara bağlanmış".
+  Yetki *kim olduğun*, durum *neyin olduğu* sorusudur — ayrıldı.
+- 8 test. **Toplam paket: 93/93 geçiyor.**
+
 ---
 
 ## Kapsam

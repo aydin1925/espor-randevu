@@ -23,6 +23,10 @@
 
                 @if (auth()->user()->isStaff())
                     <flux:sidebar.group :heading="__('Yönetim')" class="grid">
+                        <flux:sidebar.item icon="clipboard-document-check" :href="route('panel.reservations.index')" :current="request()->routeIs('panel.reservations.*')" wire:navigate>
+                            {{ __('Randevular') }}
+                        </flux:sidebar.item>
+
                         <flux:sidebar.item icon="computer-desktop" :href="route('panel.devices.index')" :current="request()->routeIs('panel.devices.*')" wire:navigate>
                             {{ __('Cihazlar') }}
                         </flux:sidebar.item>

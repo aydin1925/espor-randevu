@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\Devices\Index as DeviceIndex;
+use App\Livewire\Admin\Reservations\Index as ReservationIndex;
 use App\Livewire\Reservations\Create as ReservationCreate;
 use Illuminate\Support\Facades\Route;
 
@@ -37,8 +38,9 @@ Route::middleware(['auth', 'verified', 'staff'])
     ->prefix('panel')
     ->name('panel.')
     ->group(function () {
-        Route::redirect('/', '/panel/cihazlar');
+        Route::redirect('/', '/panel/randevular');
 
+        Route::livewire('randevular', ReservationIndex::class)->name('reservations.index');
         Route::livewire('cihazlar', DeviceIndex::class)->name('devices.index');
     });
 
