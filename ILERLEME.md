@@ -1,0 +1,156 @@
+# HRÜ Espor Merkezi — Randevu Sistemi
+
+Üniversite espor merkezindeki 10 bilgisayar ve 1 PlayStation için öğrenci randevu
+sistemi. Öğrenciler saat seçip talep gönderir, yöneticiler onaylar veya reddeder.
+
+| | |
+|---|---|
+**Teknoloji** | Laravel 13.11 · PHP 8.3.35 · MySQL (MariaDB 10.4) · Livewire · Tailwind |
+**Mimari** | MVC + Service katmanı + Policy |
+**Yerel konum** | `C:\Calismalar\Laravel\espormerkezi` |
+**Yerel adres** | `espormerkezi.test` (Laravel Herd) |
+**Veritabanı** | `espormerkezi_db` |
+**Hedef sunucu** | Hostinger Premium — PHP 8.3.35 |
+
+---
+
+## Yapılan işler
+
+### 1 — 11.10.2026 · Teknoloji ve kapsam kararı
+
+- PHP / Laravel / Node.js karşılaştırıldı, **Laravel** seçildi.
+  Gerekçe: Google ile giriş, mail doğrulama, rol yönetimi, zamanlanmış görevler ve
+  güvenlik korumaları hazır geliyor; elle yazılsa hem uzun sürer hem açık doğurur.
+- Mimari olarak MVC + Service katmanı benimsendi.
+- Kapsam üç dalgaya bölündü (aşağıda "Kapsam" bölümü).
+- Varsayılan ayar değerleri belirlendi.
+
+### 2 — 11.10.2026 · İlk kurulum ve veritabanı şeması
+
+- Laravel 13 kuruldu, 13 migration dosyası yazıldı.
+- `UNIQUE(device_id, date, hour)` kısıtıyla çift rezervasyon koruması tasarlandı ve
+  ham SQL ile doğrulandı: aynı cihaza aynı saat ikinci kez yazılamıyor.
+- Not: bu kurulum sonradan terk edildi (bkz. adım 4).
+
+### 3 — 19.10.2026 · Ortam sorunları çözüldü
+
+- Laravel Herd kuruldu, PHP 8.3 canlı sunucuyla eşitlendi.
+- XAMPP Apache ile Herd'ün 80 portu çakışması çözüldü.
+- phpMyAdmin yerine HeidiSQL'e geçildi (web sunucusuna bağımlı olmayan arayüz).
+- `espormerkezi_db` veritabanı oluşturuldu.
+
+### 4 — 19.10.2026 · Livewire starter kit üzerine taşındı
+
+- Proje, hazır auth ekranlarıyla gelen **Livewire starter kit** ile yeniden kuruldu.
+- Hazır gelenler: kayıt, giriş, şifre sıfırlama, mail doğrulama, profil, **2FA**, passkey.
+- 13 migration taşındı; 2FA kolonları starter kit'te olduğu için kendi
+  migration'ımızdan çıkarıldı.
+- 22 tablo oluşturuldu.
+
+### 5 — 19.10.2026 · Modeller, enum'lar ve başlangıç verisi
+
+- Enum'lar: `UserRole`, `DeviceType`, `DeviceStatus`, `ReservationStatus`.
+- Modeller: `Device`, `Reservation`, `ReservationSlot`, `ReservationPerson`,
+  `OpeningHour`, `CalendarBlock`, `Setting`, `ActivityLog`.
+- `User` modeli rol, öğrenci bilgileri ve yumuşak silme ile genişletildi.
+- `ActivityLog` append-only yapıldı: yazıldıktan sonra güncellenemiyor, silinemiyor.
+  Test edildi, ikisi de reddediliyor.
+- Seeder'lar: 10 PC + 1 PS (kapasite 4), 7 gün 24 saat açık, 5 ayar, superadmin hesabı.
+
+### 6 — 19.10.2026 · Varsayılan ayarlar belirlendi
+
+| Ayar | Değer |
+|---|---|
+Günlük kota | 24 saat |
+En kısa randevu | 1 saat |
+En uzun randevu | 6 saat |
+İptal süresi | 2 saat |
+Bekleyen talep ömrü | 12 saat |
+
+### 7 — 21.10.2026 · Yetki altyapısı ve cihaz yönetimi ekranı
+
+- `EnsureUserIsStaff` middleware: panel rotalarını öğrencilere ve askıya alınmış
+  hesaplara kapatıyor.
+- `DevicePolicy`, `ReservationPolicy`: yetki kuralları tek yerde.
+- `ActivityLogger` servisi: hareketler tek noktadan loglanıyor.
+- `/panel/cihazlar` ekranı: cihaz listesi, aktif/bakımda/pasif değiştirme,
+  değişiklik loglanıyor.
+- **Testin yakaladığı hata:** `User::create()` ile oluşturulan kullanıcıda
+  `is_active` bellekte boş kalıyordu; middleware bunu "aktif değil" okuyup yeni
+  kaydolan herkesi 403'e düşürürdü. Modele varsayılan nitelikler eklendi.
+- Hesap silme testi yumuşak silmeye göre güncellendi (KVKK).
+
+### 8 — 22.10.2026 · Randevu çekirdeği
+
+- `AvailabilityService`: çalışma saatleri, kapanışlar, bakımdaki cihazlar ve doluluk
+  defterini birleştirip "bu cihaz bu saatte alınabilir mi" sorusunu cevaplıyor.
+  Gece yarısını geçen randevuları iki tarihe doğru dağıtıyor.
+- `ReservationService`: süre / kota / kapasite kuralları, cihaz ataması, slot yazımı.
+  Eşzamanlı talepte veritabanı kısıtını yakalayıp anlamlı mesaja çeviriyor.
+- `ReservationException`: iş kuralı ihlalleri için kullanıcıya gösterilebilir mesajlar.
+- 19 test yazıldı. **Toplam paket: 59/59 geçiyor.**
+- **Testlerin yakaladığı iki hata:**
+  1. Tarih sorgusu sürücüye bağımlıydı — MySQL'de çalışırken SQLite'ta dolu
+     cihazları boş gösteriyordu. `whereDate` ile düzeltildi.
+  2. `ActivityLogger` yalnızca oturumdaki kullanıcıyı yazıyordu; servis HTTP
+     isteği dışından (cron, konsol) çağrıldığında log sahipsiz kalıyordu.
+
+### 9 — 22.10.2026 · Onay, ret ve iptal
+
+- `ReservationService::approve` — slotlara dokunmaz, `expires_at` temizlenir.
+- `ReservationService::reject` — gerekçe zorunlu, **slot satırları silinir**,
+  gerekçe loga yazılır.
+- `ReservationService::cancel` — personel her zaman, öğrenci kendi randevusunu
+  ve iptal süresi dolmadan; slot satırları silinir.
+- Yetki kontrolü arayüzün yanında serviste de yapılıyor, çünkü bu metotlar
+  ileride API, konsol komutu veya bot üzerinden de çağrılabilir.
+- 12 test. **Toplam paket: 71/71 geçiyor.**
+  En kritik test: reddedilen randevunun saatleri gerçekten yeniden
+  randevulanabiliyor mu — 10 cihaz doldurulup biri reddediliyor, yeni talep geçiyor.
+
+---
+
+## Kapsam
+
+### MVP (canlıya çıkacak)
+
+Kayıt + mail doğrulama + Google ile giriş · `@harran.edu.tr` kısıtı · roller ·
+cihaz yönetimi (kapasite, aktif/pasif) · çalışma takvimi + kapanışlar ·
+müsaitlik ızgarası · randevu talebi + grup randevusu · çift rezervasyon kilidi ·
+onay/ret + gerekçe · iptal · değiştirilemez log · KVKK onayı ·
+mail + Telegram bildirimi · duyuru · fotoğraf galerisi · yedekleme · 2FA · mobil uyum
+
+### İkinci dalga
+
+Tanıtım sitesi (ana domain)
+
+### Üçüncü dalga
+
+Rapor motoru + metrikler + yoğunluk haritası · ay sonu PDF raporu + cron ·
+geri bildirim moderasyonu · vardiya takvimi + geldi/gelmedi işaretlemesi
+
+---
+
+## Bekleyen kararlar
+
+- **Grup randevusunda kota kimin hanesine?** Şu an talebi açan öğrencinin saati
+  sayılıyor (cihaz-saat değil). Kota 24 saat olduğu için şimdilik etkisi yok.
+- **KVKK aydınlatma metni** üniversitenin KVKK biriminden alınacak.
+- **Yedeğin gideceği yer** belirlenecek (Google Drive / S3 / ikinci hosting).
+- **Hesap silme akışı:** yumuşak silme yüzünden aynı e-postayla tekrar kayıt
+  olunamıyor. Çözüm: silmede e-postayı anonimleştirmek.
+
+---
+
+## Çalıştırma
+
+Gerekli servisler: **XAMPP → MySQL** (Apache'yi başlatma) ve **Laravel Herd**.
+
+```bash
+php artisan migrate        # tabloları kur
+php artisan db:seed        # başlangıç verisi
+php artisan test           # testleri çalıştır
+```
+
+Superadmin giriş bilgileri `.env` dosyasında `SUPERADMIN_EMAIL` ve
+`SUPERADMIN_PASSWORD` satırlarında.

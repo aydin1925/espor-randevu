@@ -65,4 +65,24 @@ class ReservationException extends RuntimeException
     {
         return new self('Bu saat az önce doldu. Lütfen başka bir saat seç.');
     }
+
+    public static function notPending(): self
+    {
+        return new self('Bu talep zaten karara bağlanmış.');
+    }
+
+    public static function rejectReasonRequired(): self
+    {
+        return new self('Ret gerekçesi yazmalısın.');
+    }
+
+    public static function cannotCancel(): self
+    {
+        return new self('Bu randevu artık iptal edilemez.');
+    }
+
+    public static function notAllowed(): self
+    {
+        return new self('Bu işlem için yetkin yok.');
+    }
 }

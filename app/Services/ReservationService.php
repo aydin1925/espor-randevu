@@ -15,6 +15,7 @@ use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Gate;
 
 /**
  * Randevu talebinin tum is kurallari burada.
@@ -255,6 +256,136 @@ class ReservationService
             if ($used + count($hours) > $quota) {
                 throw ReservationException::quotaExceeded($quota);
             }
+        }
+    }
+
+    /**
+     * Talebi onaylar. Slot satirlarina dokunulmaz; onlar talep aninda
+     * zaten yazilmisti. expires_at temizlenir, cunku onaylanmis bir
+     * randevunun otomatik dusmesi gerekmez.
+     *
+     * @throws ReservationException
+     */
+    public function approve(Reservation $reservation, User $admin): Reservation
+    {
+        $this->assertCanDecide($reservation, $admin);
+
+        $reservation->update([
+            'status' => ReservationStatus::Approved,
+            'decided_by' => $admin->id,
+            'decided_at' => now(),
+            'expires_at' => null,
+        ]);
+
+        $this->logger->log(
+            action: 'reservation.approved',
+            subject: $reservation,
+            description: sprintf(
+                '#%d numarali randevu onaylandi (%s).',
+                $reservation->id,
+                $reservation->starts_at->format('d.m.Y H:i'),
+            ),
+            actor: $admin,
+        );
+
+        return $reservation->refresh();
+    }
+
+    /**
+     * Talebi reddeder. Gerekce zorunludur ve loga yazilir.
+     * Slot satirlari SILINIR, boylece o saatler aninda baskasina acilir.
+     *
+     * @throws ReservationException
+     */
+    public function reject(Reservation $reservation, User $admin, string $reason): Reservation
+    {
+        $this->assertCanDecide($reservation, $admin);
+
+        $reason = trim($reason);
+
+        if (mb_strlen($reason) < 3) {
+            throw ReservationException::rejectReasonRequired();
+        }
+
+        return DB::transaction(function () use ($reservation, $admin, $reason): Reservation {
+            $reservation->update([
+                'status' => ReservationStatus::Rejected,
+                'reject_reason' => $reason,
+                'decided_by' => $admin->id,
+                'decided_at' => now(),
+                'expires_at' => null,
+            ]);
+
+            $reservation->slots()->delete();
+
+            $this->logger->log(
+                action: 'reservation.rejected',
+                subject: $reservation,
+                description: sprintf('#%d numarali randevu reddedildi. Gerekce: %s', $reservation->id, $reason),
+                meta: ['reason' => $reason],
+                actor: $admin,
+            );
+
+            return $reservation->refresh();
+        });
+    }
+
+    /**
+     * Randevuyu iptal eder. Personel her zaman, ogrenci ise kendi
+     * randevusunu ve ayarlardaki son iptal suresi dolmadan iptal edebilir.
+     * Slot satirlari silinir.
+     *
+     * @throws ReservationException
+     */
+    public function cancel(Reservation $reservation, User $actor): Reservation
+    {
+        if ($reservation->status->isFinal()) {
+            throw ReservationException::cannotCancel();
+        }
+
+        if (Gate::forUser($actor)->denies('cancel', $reservation)) {
+            throw ReservationException::cannotCancel();
+        }
+
+        return DB::transaction(function () use ($reservation, $actor): Reservation {
+            $reservation->update([
+                'status' => ReservationStatus::Cancelled,
+                'cancelled_by' => $actor->id,
+                'cancelled_at' => now(),
+                'expires_at' => null,
+            ]);
+
+            $reservation->slots()->delete();
+
+            $this->logger->log(
+                action: 'reservation.cancelled',
+                subject: $reservation,
+                description: sprintf(
+                    '#%d numarali randevu iptal edildi (%s).',
+                    $reservation->id,
+                    $actor->isStaff() ? 'yonetici' : 'ogrenci',
+                ),
+                actor: $actor,
+            );
+
+            return $reservation->refresh();
+        });
+    }
+
+    /**
+     * Onay ve ret icin ortak kontrol.
+     * Yetki kontrolu arayuz katmaninda da var; burada tekrarlanmasinin sebebi
+     * bu metotlarin ileride API, konsol komutu veya bot uzerinden de
+     * cagrilabilecek olmasi.
+     */
+    private function assertCanDecide(Reservation $reservation, User $admin): void
+    {
+        if ($reservation->status !== ReservationStatus::Pending) {
+            throw ReservationException::notPending();
+        }
+
+        if (Gate::forUser($admin)->denies('decide', $reservation)) {
+            throw ReservationException::notAllowed();
         }
     }
 }
