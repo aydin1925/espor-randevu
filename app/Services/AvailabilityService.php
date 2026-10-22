@@ -116,6 +116,70 @@ class AvailabilityService
     }
 
     /**
+     * Ogrenci ekraninin saat kutularini besler: o gun, o cihaz turu icin
+     * saat basina "kac cihaz dolu / kac cihaz var".
+     *
+     * Toplam sayi, o saatte randevuya ACIK cihaz sayisidir; bakimdaki veya
+     * bloklu cihaz toplama dahil edilmez. Yani 10 PC'den biri bakimdaysa
+     * kutuda 9 yazar - sayiyi sisirip ogrenciye yalan soylemeyiz.
+     *
+     * @return array<int, array{total: int, busy: int, free: int}>
+     */
+    public function hourlyAvailability(string $date, DeviceType $type): array
+    {
+        $hours = $this->openHours($date);
+
+        if ($hours === []) {
+            return [];
+        }
+
+        $devices = Device::bookable()->ofType($type)->get();
+        $slots = array_map(fn (int $hour): array => ['date' => $date, 'hour' => $hour], $hours);
+        $occupied = $this->occupiedKeys($slots);
+
+        $result = [];
+
+        foreach ($hours as $hour) {
+            $total = 0;
+            $busy = 0;
+
+            foreach ($devices as $device) {
+                if (! $this->isDeviceAvailable($device, $date, $hour)) {
+                    continue;
+                }
+
+                $total++;
+
+                if (isset($occupied[$this->key($device->id, $date, $hour)])) {
+                    $busy++;
+                }
+            }
+
+            $result[$hour] = ['total' => $total, 'busy' => $busy, 'free' => $total - $busy];
+        }
+
+        return $result;
+    }
+
+    /**
+     * Kisi sayisindan kac cihaz gerektigini hesaplar.
+     * PC kapasitesi 1 oldugu icin 4 kisi = 4 PC; PS kapasitesi 4 oldugu
+     * icin 4 kisi = 1 PS. Kapasite admin panelinden degisirse bu hesap
+     * kendiliginden uyar, koda gomulu bir sayi yok.
+     */
+    public function requiredDeviceCount(DeviceType $type, int $personCount): int
+    {
+        $personCount = max(1, $personCount);
+        $capacity = (int) Device::bookable()->ofType($type)->max('capacity');
+
+        if ($capacity < 1) {
+            return $personCount;
+        }
+
+        return (int) ceil($personCount / $capacity);
+    }
+
+    /**
      * Verilen saat kutularinin TAMAMI icin bos olan cihazlar.
      * Randevu atamasi bu listeden yapilir.
      *

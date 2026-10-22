@@ -108,6 +108,20 @@ Bekleyen talep ömrü | 12 saat |
   En kritik test: reddedilen randevunun saatleri gerçekten yeniden
   randevulanabiliyor mu — 10 cihaz doldurulup biri reddediliyor, yeni talep geçiyor.
 
+### 10 — 22.10.2026 · Öğrenci randevu ekranı
+
+Tasarım birkaç turda sadeleşti: cihaz × saat matrisi yerine **saat kutuları**.
+Öğrenci cihazı seçmediği için hangi PC'nin dolu olduğu bilgisi ona gereksiz.
+
+- Akış: cihaz türü → kişi sayısı → saat kutuları → başlangıç/bitiş → grup bilgileri.
+- Kutu etiketi `18–19`, altında `dolu/toplam`. Yetersiz veya dolu saatler tıklanamaz.
+- Kişi sayısı saatlerden **önce** soruluyor; böylece 4 kişilik gruba yetmeyen
+  saat baştan kapalı görünüyor (geçersiz seçeneği hiç sunmama ilkesi).
+- Gece yarısını geçen randevular için ertesi günün ilk saatleri de şeride ekleniyor.
+- Çakışma olursa hata gösteriliyor ama **form verisi korunuyor**.
+- `AvailabilityService`: `hourlyAvailability()` ve `requiredDeviceCount()` eklendi.
+- 14 test. **Toplam paket: 85/85 geçiyor.**
+
 ---
 
 ## Kapsam

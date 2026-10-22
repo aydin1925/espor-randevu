@@ -1,6 +1,7 @@
 <?php
 
 use App\Livewire\Admin\Devices\Index as DeviceIndex;
+use App\Livewire\Reservations\Create as ReservationCreate;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -19,6 +20,8 @@ Route::view('/', 'welcome')->name('home');
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
+
+    Route::livewire('randevu', ReservationCreate::class)->name('reservations.create');
 });
 
 /*
