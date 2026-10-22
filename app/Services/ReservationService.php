@@ -1,0 +1,260 @@
+<?php
+
+namespace App\Services;
+
+use App\Enums\DeviceType;
+use App\Enums\ReservationStatus;
+use App\Exceptions\ReservationException;
+use App\Models\Device;
+use App\Models\Reservation;
+use App\Models\ReservationPerson;
+use App\Models\ReservationSlot;
+use App\Models\Setting;
+use App\Models\User;
+use Carbon\CarbonImmutable;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\DB;
+
+/**
+ * Randevu talebinin tum is kurallari burada.
+ * Controller ve Livewire bilesenleri bu kurallari tekrar etmez.
+ */
+class ReservationService
+{
+    public function __construct(
+        private readonly AvailabilityService $availability,
+        private readonly ActivityLogger $logger,
+    ) {}
+
+    /**
+     * @param  array<string, mixed>  $data
+     *
+     * @throws ReservationException
+     */
+    public function create(User $user, array $data): Reservation
+    {
+        $startsAt = CarbonImmutable::parse($data['starts_at']);
+        $endsAt = CarbonImmutable::parse($data['ends_at']);
+
+        $type = $data['device_type'] instanceof DeviceType
+            ? $data['device_type']
+            : DeviceType::from($data['device_type']);
+
+        $deviceCount = (int) ($data['device_count'] ?? 1);
+        $personCount = (int) ($data['person_count'] ?? 1);
+        $people = $data['people'] ?? [];
+
+        $this->assertValidRange($startsAt, $endsAt);
+
+        $slots = $this->availability->expandRange($startsAt, $endsAt);
+
+        $this->assertCenterOpen($slots);
+        $this->assertPeopleConsistent($personCount, $people);
+        $this->assertWithinQuota($user, $slots);
+
+        return DB::transaction(function () use (
+            $user, $startsAt, $endsAt, $type, $deviceCount, $personCount, $people, $slots, $data
+        ): Reservation {
+            $assigned = $this->assignDevices($slots, $type, $deviceCount, $personCount);
+
+            $reservation = Reservation::create([
+                'user_id' => $user->id,
+                'starts_at' => $startsAt,
+                'ends_at' => $endsAt,
+                'device_type' => $type,
+                'device_count' => $deviceCount,
+                'person_count' => $personCount,
+                'status' => ReservationStatus::Pending,
+                'student_note' => $data['student_note'] ?? null,
+                'expires_at' => now()->addHours((int) Setting::get('pending_expire_hours', 12)),
+            ]);
+
+            $this->writeSlots($reservation, $assigned, $slots);
+
+            foreach ($people as $person) {
+                ReservationPerson::create([
+                    'reservation_id' => $reservation->id,
+                    'first_name' => $person['first_name'],
+                    'last_name' => $person['last_name'],
+                    'department' => $person['department'] ?? null,
+                    'student_no' => $person['student_no'] ?? null,
+                    'phone' => $person['phone'] ?? null,
+                    'is_external' => (bool) ($person['is_external'] ?? false),
+                ]);
+            }
+
+            $this->logger->log(
+                action: 'reservation.created',
+                subject: $reservation,
+                description: sprintf(
+                    '%s - %s arasi %d adet %s talebi olusturuldu (%d kisi).',
+                    $startsAt->format('d.m.Y H:i'),
+                    $endsAt->format('d.m.Y H:i'),
+                    $deviceCount,
+                    $type->label(),
+                    $personCount,
+                ),
+                meta: [
+                    'devices' => $assigned->pluck('code')->all(),
+                    'hours' => count($slots),
+                ],
+                actor: $user,
+            );
+
+            return $reservation->load(['slots.device', 'people']);
+        });
+    }
+
+    /**
+     * Bos cihazlardan gerekli sayida secer.
+     * Cihazi ogrenci degil sistem secer: hem cakisma azalir,
+     * hem cihaz bozulunca randevu baska cihaza kaydirilabilir.
+     *
+     * @param  array<int, array{date: string, hour: int}>  $slots
+     * @return Collection<int, Device>
+     */
+    private function assignDevices(array $slots, DeviceType $type, int $deviceCount, int $personCount): Collection
+    {
+        $free = $this->availability->freeDevicesFor($slots, $type);
+
+        if ($free->count() < $deviceCount) {
+            throw ReservationException::notEnoughDevices($deviceCount, $free->count());
+        }
+
+        $assigned = $free->take($deviceCount);
+        $capacity = (int) $assigned->sum('capacity');
+
+        if ($capacity < $personCount) {
+            throw ReservationException::capacityExceeded($capacity, $personCount);
+        }
+
+        return $assigned;
+    }
+
+    /**
+     * Doluluk defterine yazar.
+     * Eszamanli bir talep ayni saati az once kaptiysa veritabani
+     * UNIQUE kisiti devreye girer; teknik hatayi anlamli mesaja cevirir.
+     *
+     * @param  Collection<int, Device>  $devices
+     * @param  array<int, array{date: string, hour: int}>  $slots
+     */
+    private function writeSlots(Reservation $reservation, Collection $devices, array $slots): void
+    {
+        try {
+            foreach ($devices as $device) {
+                foreach ($slots as $slot) {
+                    ReservationSlot::create([
+                        'reservation_id' => $reservation->id,
+                        'device_id' => $device->id,
+                        'date' => $slot['date'],
+                        'hour' => $slot['hour'],
+                    ]);
+                }
+            }
+        } catch (QueryException $exception) {
+            if ($this->isUniqueViolation($exception)) {
+                throw ReservationException::slotJustTaken();
+            }
+
+            throw $exception;
+        }
+    }
+
+    private function isUniqueViolation(QueryException $exception): bool
+    {
+        return (string) $exception->getCode() === '23000';
+    }
+
+    private function assertValidRange(CarbonImmutable $startsAt, CarbonImmutable $endsAt): void
+    {
+        $wholeHours = $startsAt->minute === 0 && $startsAt->second === 0
+            && $endsAt->minute === 0 && $endsAt->second === 0;
+
+        if (! $wholeHours) {
+            throw ReservationException::notWholeHours();
+        }
+
+        if ($endsAt->lessThanOrEqualTo($startsAt)) {
+            throw ReservationException::endBeforeStart();
+        }
+
+        if ($startsAt->lessThanOrEqualTo(now())) {
+            throw ReservationException::inThePast();
+        }
+
+        $hours = (int) $startsAt->diffInHours($endsAt);
+        $min = (int) Setting::get('min_reservation_hours', 1);
+        $max = (int) Setting::get('max_reservation_hours', 6);
+
+        if ($hours < $min) {
+            throw ReservationException::tooShort($min);
+        }
+
+        if ($hours > $max) {
+            throw ReservationException::tooLong($max);
+        }
+    }
+
+    /** @param  array<int, array{date: string, hour: int}>  $slots */
+    private function assertCenterOpen(array $slots): void
+    {
+        foreach ($slots as $slot) {
+            if (! $this->availability->isOpen($slot['date'], $slot['hour'])) {
+                throw ReservationException::centerClosed($slot['date'], $slot['hour']);
+            }
+        }
+    }
+
+    /** @param  array<int, array<string, mixed>>  $people */
+    private function assertPeopleConsistent(int $personCount, array $people): void
+    {
+        $expected = max(0, $personCount - 1);
+
+        if (count($people) !== $expected) {
+            throw ReservationException::peopleCountMismatch($expected);
+        }
+    }
+
+    /**
+     * Gunluk kota, talebi acan ogrencinin SAAT sayisi uzerinden hesaplanir
+     * (cihaz-saat degil): 3 saatlik 5 cihazlik bir randevu 3 saat sayilir.
+     * Ayarin etiketi de "gunluk en fazla saat" oldugu icin bu tutarli.
+     *
+     * @param  array<int, array{date: string, hour: int}>  $slots
+     */
+    private function assertWithinQuota(User $user, array $slots): void
+    {
+        $quota = (int) Setting::get('daily_quota_hours', 24);
+
+        $hoursByDate = [];
+
+        foreach ($slots as $slot) {
+            $hoursByDate[$slot['date']][$slot['hour']] = true;
+        }
+
+        $activeStatuses = [];
+
+        foreach (ReservationStatus::cases() as $status) {
+            if ($status->holdsSlots()) {
+                $activeStatuses[] = $status->value;
+            }
+        }
+
+        foreach ($hoursByDate as $date => $hours) {
+            $used = ReservationSlot::query()
+                ->whereDate('date', $date)
+                ->whereHas('reservation', function ($query) use ($user, $activeStatuses): void {
+                    $query->where('user_id', $user->id)
+                        ->whereIn('status', $activeStatuses);
+                })
+                ->distinct()
+                ->count('hour');
+
+            if ($used + count($hours) > $quota) {
+                throw ReservationException::quotaExceeded($quota);
+            }
+        }
+    }
+}

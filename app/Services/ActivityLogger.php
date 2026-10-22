@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\ActivityLog;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Request;
@@ -23,8 +24,12 @@ class ActivityLogger
         ?Model $subject = null,
         ?string $description = null,
         array $meta = [],
+        ?User $actor = null,
     ): ActivityLog {
-        $user = Auth::user();
+        // Servisler HTTP istegi disindan da calisabilir (cron, konsol komutu).
+        // O yuzden islemi yapan kullanici acikca gecilebilir; gecilmezse
+        // oturumdaki kullaniciya dusulur.
+        $user = $actor ?? Auth::user();
 
         return ActivityLog::create([
             'user_id' => $user?->id,
