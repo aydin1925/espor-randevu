@@ -27,7 +27,7 @@ class ProfileUpdateTest extends TestCase
 
         $response = Livewire::test(Profile::class)
             ->set('name', 'Test User')
-            ->set('email', 'test@example.com')
+            ->set('email', 'test.user@harran.edu.tr')
             ->call('updateProfileInformation');
 
         $response->assertHasNoErrors();
@@ -35,7 +35,7 @@ class ProfileUpdateTest extends TestCase
         $user->refresh();
 
         $this->assertEquals('Test User', $user->name);
-        $this->assertEquals('test@example.com', $user->email);
+        $this->assertEquals('test.user@harran.edu.tr', $user->email);
         $this->assertNull($user->email_verified_at);
     }
 

@@ -28,9 +28,13 @@ class RegistrationTest extends TestCase
     {
         $response = $this->post(route('register.store'), [
             'name' => 'John Doe',
-            'email' => 'test@example.com',
+            'email' => 'john.doe@harran.edu.tr',
+            'student_no' => '200101099',
+            'department' => 'Bilgisayar Mühendisliği',
+            'phone' => '05551112233',
             'password' => 'password',
             'password_confirmation' => 'password',
+            'kvkk' => '1',
         ]);
 
         $response->assertSessionHasNoErrors()

@@ -22,12 +22,42 @@
             <!-- Email Address -->
             <flux:input
                 name="email"
-                :label="__('Email address')"
+                :label="__('Üniversite e-posta adresi')"
                 :value="old('email')"
                 type="email"
                 required
                 autocomplete="email"
-                placeholder="email@example.com"
+                placeholder="ad.soyad@{{ config('espor.allowed_email_domains')[0] ?? 'harran.edu.tr' }}"
+            />
+
+            <!-- Ogrenci bilgileri -->
+            <div class="grid gap-6 sm:grid-cols-2">
+                <flux:input
+                    name="student_no"
+                    :label="__('Öğrenci numarası')"
+                    :value="old('student_no')"
+                    type="text"
+                    required
+                />
+
+                <flux:input
+                    name="phone"
+                    :label="__('Telefon')"
+                    :value="old('phone')"
+                    type="tel"
+                    required
+                    autocomplete="tel"
+                    placeholder="05XX XXX XX XX"
+                />
+            </div>
+
+            <flux:input
+                name="department"
+                :label="__('Bölüm')"
+                :value="old('department')"
+                type="text"
+                required
+                placeholder="Bilgisayar Mühendisliği"
             />
 
             <!-- Password -->
@@ -53,6 +83,23 @@
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
+
+            <!-- KVKK acik riza -->
+            <div>
+                <flux:checkbox
+                    name="kvkk"
+                    value="1"
+                    :checked="(bool) old('kvkk')"
+                />
+                <span class="ms-2 text-sm">
+                    <flux:link href="{{ route('kvkk') }}" target="_blank">Aydınlatma metnini</flux:link>
+                    okudum, kişisel verilerimin işlenmesine onay veriyorum.
+                </span>
+
+                @error('kvkk')
+                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</div>
+                @enderror
+            </div>
 
             <div class="flex items-center justify-end">
                 <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">

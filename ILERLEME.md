@@ -148,6 +148,24 @@ Tasarım birkaç turda sadeleşti: cihaz × saat matrisi yerine **saat kutuları
   kayıt bulunamıyor ve el değmemiş kalıyor.
 - **Toplam paket: 101/101 geçiyor.**
 
+### 13 — 23.10.2026 · Üniversite e-postası kısıtı ve KVKK onayı
+
+- `config/espor.php`: izinli alan adları ve KVKK metin sürümü `.env`'den okunuyor.
+- `UniversityEmail` kuralı: sadece `@harran.edu.tr`. Kural hem kayıtta hem profil
+  güncellemesinde geçerli — öğrenci sonradan kişisel adrese geçemiyor.
+  Tek istisna `.env`'deki superadmin adresi.
+- Kayıt formuna öğrenci numarası, bölüm ve telefon eklendi (rapordaki bölüm
+  dağılımı ve arıza durumunda iletişim için).
+- KVKK açık rıza kutusu zorunlu; onay **sürümüyle birlikte** `kvkk_consents`
+  tablosuna IP ve tarayıcı bilgisiyle yazılıyor. Metin değişince sürüm artırılacak
+  ve eski onay geçersiz sayılacak.
+- `/kvkk` sayfası açıldı — **metin taslak**, nihai hâli üniversitenin KVKK
+  biriminden gelecek. Sayfa sistemin fiilen hangi veriyi neden işlediğini listeliyor;
+  birime verilecek bilgi budur.
+- Kullanıcı ve rıza kaydı tek transaction içinde oluşuyor: onaysız hesap kalamıyor.
+- 9 yeni test. Starter kit'in 3 testi yeni kurallara uyarlandı.
+- **Toplam paket: 110/110 geçiyor.**
+
 ---
 
 ## Kapsam
