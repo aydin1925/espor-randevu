@@ -41,7 +41,16 @@ return [
             'table' => env('DB_QUEUE_TABLE', 'jobs'),
             'queue' => env('DB_QUEUE', 'default'),
             'retry_after' => (int) env('DB_QUEUE_RETRY_AFTER', 90),
-            'after_commit' => false,
+
+            /*
+             * Transaction icinde kuyruga atilan isler COMMIT'e kadar bekletilir.
+             *
+             * Neden: kuyruk iscisi ayri bir surectir ve veritabanini kendi
+             * baglantisindan okur. Is, transaction commit edilmeden calismaya
+             * baslarsa ilgili kaydi bulamaz. Daha kotusu: transaction geri
+             * alinirsa, hic var olmayan bir randevu icin mail gitmis olur.
+             */
+            'after_commit' => true,
         ],
 
         'beanstalkd' => [

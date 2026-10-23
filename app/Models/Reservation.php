@@ -13,7 +13,7 @@ class Reservation extends Model
 {
     protected $fillable = [
         'user_id', 'starts_at', 'ends_at', 'device_type', 'device_count', 'person_count',
-        'status', 'student_note', 'reject_reason',
+        'status', 'student_note', 'reject_reason', 'cancel_reason',
         'decided_by', 'decided_at', 'cancelled_by', 'cancelled_at', 'expires_at',
     ];
 

@@ -184,6 +184,27 @@ Tasarım birkaç turda sadeleşti: cihaz × saat matrisi yerine **saat kutuları
 > `php artisan queue:work`. Hostinger'da dakikada bir cron:
 > `php /home/KULLANICI/espormerkezi/artisan queue:work --stop-when-empty --max-time=55`
 
+### 15 — 23.10.2026 · Çalışma takvimi yönetimi
+
+- `/panel/takvim`: haftalık açılış-kapanış saatleri + kapanış ekle/kaldır.
+- Kapanış kapsamı tüm merkez veya tek cihaz; gün boyu veya kısmi saat aralığı.
+- **Çakışan randevular otomatik iptal ediliyor**, ama önce onay isteniyor:
+  "bu işlem N randevuyu iptal edecek" penceresi, randevu listesiyle birlikte.
+  Öğrencilere sebebiyle birlikte e-posta gidiyor.
+- `cancel_reason` kolonu eklendi — `reject_reason` "yönetici reddetti" demek,
+  iptal farklı bir kavram ve ikisini aynı kolonda tutmak geçmişi okunamaz kılardı.
+- `ReservationCancelledByCenter` bildirimi: tonu "reddedildi"den farklı,
+  çünkü talep zamanında kabul edilmişti.
+- Kapanış kaldırılınca saatler yeniden açılıyor; **iptal edilen randevular geri gelmiyor**.
+- `queue.connections.database.after_commit = true`: transaction içinde kuyruğa
+  atılan iş, commit edilene kadar bekletiliyor.
+- 11 test. **Toplam paket: 128/128.**
+
+**Test süresi 7 sn → 48 sn çıktı, ölçülüp 9 sn'ye indirildi.** Sebep: testlerde
+kuyruk `sync` olduğu için her randevu oluşturmada Telegram işi anında çalışıyordu.
+Ölçüm: `database` sürücüsü 8 ms/çağrı, `sync` 421 ms/çağrı — yani canlıda sorun
+yok, testlere özgü. Bildirim konusu olmayan test sınıflarında `Queue::fake()`.
+
 ---
 
 ## Kapsam

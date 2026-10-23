@@ -15,6 +15,7 @@ use Database\Seeders\DeviceSeeder;
 use Database\Seeders\OpeningHourSeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ReservationDecisionTest extends TestCase
@@ -32,6 +33,9 @@ class ReservationDecisionTest extends TestCase
         $this->seed(DeviceSeeder::class);
         $this->seed(OpeningHourSeeder::class);
         $this->seed(SettingSeeder::class);
+
+        // Bu sinif karar kurallarini sinar, bildirimleri degil.
+        Queue::fake();
 
         $this->service = app(ReservationService::class);
         $this->tomorrow = CarbonImmutable::parse('tomorrow')->setTime(10, 0);

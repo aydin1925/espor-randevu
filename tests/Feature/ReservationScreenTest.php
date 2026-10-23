@@ -12,6 +12,7 @@ use Database\Seeders\DeviceSeeder;
 use Database\Seeders\OpeningHourSeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -33,6 +34,9 @@ class ReservationScreenTest extends TestCase
 
         // Saati sabitle ki "gecmis saat secilemez" kurali deterministik olsun
         $this->travelTo(CarbonImmutable::parse('today')->setTime(8, 0));
+
+        // Bu sinif ekran kurallarini sinar, bildirimleri degil.
+        Queue::fake();
 
         $this->student = User::factory()->create(['role' => UserRole::Student]);
         $this->today = CarbonImmutable::now()->toDateString();

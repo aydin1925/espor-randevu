@@ -21,6 +21,7 @@ use Database\Seeders\OpeningHourSeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Database\QueryException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Tests\TestCase;
 
 class ReservationTest extends TestCase
@@ -38,6 +39,10 @@ class ReservationTest extends TestCase
         $this->seed(DeviceSeeder::class);
         $this->seed(OpeningHourSeeder::class);
         $this->seed(SettingSeeder::class);
+
+        // Bu sinif randevu KURALLARINI sinar, bildirimleri degil.
+        // Kuyrugu sahte tutmak testi hem hizlandirir hem de konusuna odakli kilar.
+        Queue::fake();
 
         $this->service = app(ReservationService::class);
         $this->tomorrow = CarbonImmutable::parse('tomorrow')->setTime(10, 0);

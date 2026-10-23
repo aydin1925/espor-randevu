@@ -14,6 +14,7 @@ use Database\Seeders\DeviceSeeder;
 use Database\Seeders\OpeningHourSeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -34,6 +35,9 @@ class ReservationApprovalTest extends TestCase
         $this->seed(DeviceSeeder::class);
         $this->seed(OpeningHourSeeder::class);
         $this->seed(SettingSeeder::class);
+
+        // Bu sinif onay ekranini sinar, bildirimleri degil.
+        Queue::fake();
 
         $this->service = app(ReservationService::class);
         $this->admin = User::factory()->create(['role' => UserRole::Admin]);

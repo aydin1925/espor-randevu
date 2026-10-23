@@ -13,6 +13,7 @@ use App\Models\ReservationSlot;
 use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\ReservationApproved;
+use App\Notifications\ReservationCancelledByCenter;
 use App\Notifications\ReservationRejected;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -378,7 +379,7 @@ class ReservationService
      *
      * @throws ReservationException
      */
-    public function cancel(Reservation $reservation, User $actor): Reservation
+    public function cancel(Reservation $reservation, User $actor, ?string $reason = null): Reservation
     {
         if (Gate::forUser($actor)->denies('cancel', $reservation)) {
             throw ReservationException::notAllowed();
@@ -394,9 +395,10 @@ class ReservationService
             throw ReservationException::cancellationDeadlinePassed($deadlineHours);
         }
 
-        return DB::transaction(function () use ($reservation, $actor): Reservation {
+        $cancelled = DB::transaction(function () use ($reservation, $actor, $reason): Reservation {
             $reservation->update([
                 'status' => ReservationStatus::Cancelled,
+                'cancel_reason' => $reason,
                 'cancelled_by' => $actor->id,
                 'cancelled_at' => now(),
                 'expires_at' => null,
@@ -408,15 +410,25 @@ class ReservationService
                 action: 'reservation.cancelled',
                 subject: $reservation,
                 description: sprintf(
-                    '#%d numarali randevu iptal edildi (%s).',
+                    '#%d numarali randevu iptal edildi (%s).%s',
                     $reservation->id,
                     $actor->isStaff() ? 'yonetici' : 'ogrenci',
+                    $reason !== null ? ' Sebep: '.$reason : '',
                 ),
+                meta: $reason !== null ? ['reason' => $reason] : [],
                 actor: $actor,
             );
 
             return $reservation->refresh();
         });
+
+        // Ogrenci kendi randevusunu iptal ettiyse mail gondermek anlamsiz.
+        // Mail yalnizca merkez kaynakli iptallerde gider.
+        if ($actor->isStaff() && $cancelled->user_id !== $actor->id) {
+            $cancelled->user?->notify(new ReservationCancelledByCenter($cancelled));
+        }
+
+        return $cancelled;
     }
 
     /**

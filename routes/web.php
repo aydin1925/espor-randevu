@@ -1,5 +1,6 @@
 <?php
 
+use App\Livewire\Admin\Calendar\Index as CalendarIndex;
 use App\Livewire\Admin\Devices\Index as DeviceIndex;
 use App\Livewire\Admin\Reservations\Index as ReservationIndex;
 use App\Livewire\Reservations\Create as ReservationCreate;
@@ -45,6 +46,7 @@ Route::middleware(['auth', 'verified', 'staff'])
 
         Route::livewire('randevular', ReservationIndex::class)->name('reservations.index');
         Route::livewire('cihazlar', DeviceIndex::class)->name('devices.index');
+        Route::livewire('takvim', CalendarIndex::class)->name('calendar.index');
     });
 
 require __DIR__.'/settings.php';

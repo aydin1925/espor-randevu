@@ -16,6 +16,7 @@ use Database\Seeders\OpeningHourSeeder;
 use Database\Seeders\SettingSeeder;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Queue;
 use Livewire\Livewire;
 use Tests\TestCase;
 
@@ -34,6 +35,9 @@ class MyReservationsTest extends TestCase
         $this->seed(DeviceSeeder::class);
         $this->seed(OpeningHourSeeder::class);
         $this->seed(SettingSeeder::class);
+
+        // Bu sinif listeleme ve iptal kurallarini sinar, bildirimleri degil.
+        Queue::fake();
 
         $this->service = app(ReservationService::class);
         $this->student = User::factory()->create(['role' => UserRole::Student]);

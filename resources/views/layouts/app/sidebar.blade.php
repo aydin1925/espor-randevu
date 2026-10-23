@@ -34,6 +34,10 @@
                         <flux:sidebar.item icon="computer-desktop" :href="route('panel.devices.index')" :current="request()->routeIs('panel.devices.*')" wire:navigate>
                             {{ __('Cihazlar') }}
                         </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="calendar" :href="route('panel.calendar.index')" :current="request()->routeIs('panel.calendar.*')" wire:navigate>
+                            {{ __('Takvim') }}
+                        </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif
             </flux:sidebar.nav>
