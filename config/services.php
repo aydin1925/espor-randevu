@@ -28,6 +28,23 @@ return [
         'region' => env('AWS_DEFAULT_REGION', 'us-east-1'),
     ],
 
+    /*
+    | Google ile giris.
+    |
+    | redirect adresi Google Cloud Console'da KAYITLI olanla harfi harfine
+    | ayni olmali; tek karakter farki "redirect_uri_mismatch" hatasi verir.
+    | Google .test alan adini kabul etmedigi icin yerelde localhost:8000
+    | kullaniyoruz (php artisan serve).
+    |
+    | Anahtarlar bos birakilirsa "Google ile giris" butonu hic gorunmez;
+    | sistem Google'siz da calisir.
+    */
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
     'slack' => [
         'notifications' => [
             'bot_user_oauth_token' => env('SLACK_BOT_USER_OAUTH_TOKEN'),

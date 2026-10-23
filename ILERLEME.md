@@ -287,6 +287,32 @@ randevu almadan önce profil tamamlama zorunlu.
 > **Not:** kayıt artık herkese açık olduğu için otomatik hesap açma yüzeyi
 > oluştu. Karşılığı güvenlik paketindeki kayıt/giriş hız sınırı.
 
+### 19 — 23.10.2026 · Google ile giriş
+
+- `laravel/socialite` kuruldu; `/auth/google` ve `/auth/google/callback`.
+- `GoogleLoginService` eşleştirme sırası: **google_id → e-posta → yeni hesap**.
+  Ortadaki adım atlanırsa aynı kişi iki hesapla iki kota kullanır.
+- Google adresi **doğrulanmış** sayılıyor; doğrulama maili gönderilmiyor.
+  Mail teslimi en kırılgan parçamızdı, Google ile giren onu hiç yaşamıyor.
+- **Askıya alınmış hesap Google'dan da giremiyor** — bu kontrol olmasaydı
+  şifre girişi kapatılan biri Google kapısından dolanırdı.
+- Mevcut profil bilgileri korunuyor: Google'ın verdiği ad, kullanıcının
+  kendi yazdığı adın üzerine yazmıyor.
+- Hata mesajları teknik detay sızdırmıyor (`invalid_grant` gibi metinler
+  kullanıcıya gösterilmiyor), testi var.
+- Anahtarlar boşsa buton hiç görünmüyor; sistem Google'sız da çalışıyor.
+- Google ile giren de **profil kapısına** takılıyor — kapıyı oraya taşımamızın
+  sebebi tam olarak buydu.
+- 11 test. **Toplam paket: 163/163.**
+
+> **Yerelde Google denemesi `localhost:8000` üzerinden yapılır** (`php artisan serve`).
+> Google, `.test` alan adını ve localhost dışı http adreslerini kabul etmiyor.
+> Canlıda adres `https://hruespormerkezi.com/auth/google/callback` olacak.
+
+> **Canlıya çıkmadan önce:** Google Cloud Console'da uygulama "Testing"
+> modundan **Publish** edilmeli. Testing modunda yalnızca eklenen test
+> kullanıcıları girebilir ve oturumlar 7 günde bir düşer.
+
 ---
 
 ## Kapsam

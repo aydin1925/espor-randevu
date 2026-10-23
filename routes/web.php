@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Auth\GoogleController;
 use App\Livewire\Admin\Calendar\Index as CalendarIndex;
 use App\Livewire\Admin\Devices\Index as DeviceIndex;
 use App\Livewire\Admin\Reservations\Index as ReservationIndex;
@@ -16,6 +17,11 @@ use Illuminate\Support\Facades\Route;
 
 Route::view('/', 'welcome')->name('home');
 Route::view('kvkk', 'kvkk')->name('kvkk');
+
+// Google ile giris. Callback adresi Google Cloud Console'da kayitli
+// olanla birebir ayni olmak zorunda.
+Route::get('auth/google', [GoogleController::class, 'redirect'])->name('auth.google');
+Route::get('auth/google/callback', [GoogleController::class, 'callback'])->name('auth.google.callback');
 
 /*
 |--------------------------------------------------------------------------
