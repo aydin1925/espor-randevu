@@ -28,6 +28,13 @@
         <env name="DB_URL" value=""/>
         <env name="MAIL_MAILER" value="array"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
+        <!--
+            Testler DIS DUNYAYA CIKMAZ.
+            Bu iki satir olmadan testler .env'deki gercek token'i okur ve
+            her randevu olusturan test gercek bir Telegram mesaji gonderir.
+        -->
+        <env name="TELEGRAM_BOT_TOKEN" value=""/>
+        <env name="TELEGRAM_CHAT_ID" value=""/>
         <env name="SESSION_DRIVER" value="array"/>
         <env name="PULSE_ENABLED" value="false"/>
         <env name="TELESCOPE_ENABLED" value="false"/>
