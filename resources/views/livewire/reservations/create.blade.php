@@ -18,6 +18,8 @@
         @foreach ([['pc', 'Bilgisayar', 'computer-desktop'], ['console', 'PlayStation', 'puzzle-piece']] as [$value, $label, $icon])
             <button
                 type="button"
+                aria-label="{{ $label }} seç"
+                aria-pressed="{{ $deviceType === $value ? 'true' : 'false' }}"
                 wire:click="$set('deviceType', '{{ $value }}')"
                 @class([
                     'rounded-lg border p-4 text-center transition',
@@ -70,6 +72,8 @@
 
                 <button
                     type="button"
+                    aria-label="{{ \Carbon\CarbonImmutable::parse($tile['date'])->translatedFormat('d F') }} {{ $tile['label'] }} · {{ $tile['total'] - $tile['busy'] }} cihaz boş{{ $tile['selectable'] ? '' : ' (seçilemez)' }}"
+                    aria-pressed="{{ $tile['selected'] ? 'true' : 'false' }}"
                     wire:click="selectHour('{{ $tile['date'] }}', {{ $tile['hour'] }})"
                     @disabled(! $tile['selectable'])
                     @class([

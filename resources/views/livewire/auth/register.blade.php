@@ -22,42 +22,16 @@
             <!-- Email Address -->
             <flux:input
                 name="email"
-                :label="__('Üniversite e-posta adresi')"
+                :label="__('E-posta adresi')"
                 :value="old('email')"
                 type="email"
                 required
                 autocomplete="email"
-                placeholder="ad.soyad@{{ config('espor.allowed_email_domains')[0] ?? 'harran.edu.tr' }}"
-            />
-
-            <!-- Ogrenci bilgileri -->
-            <div class="grid gap-6 sm:grid-cols-2">
-                <flux:input
-                    name="student_no"
-                    :label="__('Öğrenci numarası')"
-                    :value="old('student_no')"
-                    type="text"
-                    required
-                />
-
-                <flux:input
-                    name="phone"
-                    :label="__('Telefon')"
-                    :value="old('phone')"
-                    type="tel"
-                    required
-                    autocomplete="tel"
-                    placeholder="05XX XXX XX XX"
-                />
-            </div>
-
-            <flux:input
-                name="department"
-                :label="__('Bölüm')"
-                :value="old('department')"
-                type="text"
-                required
-                placeholder="Bilgisayar Mühendisliği"
+                {{-- Bilesen niteliginde {{ }} calismaz, deger olarak gecirilir;
+                     bu yuzden ":" ile baglaniyor. --}}
+                :placeholder="config('espor.allowed_email_domains')
+                    ? 'ad.soyad@'.config('espor.allowed_email_domains')[0]
+                    : 'ornek@eposta.com'"
             />
 
             <!-- Password -->

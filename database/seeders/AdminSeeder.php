@@ -24,15 +24,22 @@ class AdminSeeder extends Seeder
             return;
         }
 
-        User::updateOrCreate(
+        $user = User::updateOrCreate(
             ['email' => $email],
             [
                 'name' => 'Süper Yönetici',
                 'password' => Hash::make($password),
                 'role' => UserRole::SuperAdmin,
                 'is_active' => true,
-                'email_verified_at' => now(),
             ],
         );
+
+        // email_verified_at bilerek fillable DEGIL: toplu atamayla
+        // doldurulabilmesi bir guvenlik acigi olurdu. Bu yuzden ayrica
+        // isaretleniyor. Bu satir olmadan temiz kurulumda superadmin
+        // panele giremez, dogrulama linki de log dosyasinda kalir.
+        if (! $user->hasVerifiedEmail()) {
+            $user->markEmailAsVerified();
+        }
     }
 }

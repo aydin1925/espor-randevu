@@ -41,7 +41,7 @@ use Laravel\Fortify\TwoFactorAuthenticatable;
  * @property Carbon|null $updated_at
  */
 #[Fillable([
-    'name', 'email', 'password', 'role', 'student_no', 'department',
+    'name', 'email', 'password', 'role', 'student_no', 'faculty', 'department',
     'phone', 'google_id', 'avatar_url', 'is_active',
 ])]
 #[Hidden(['password', 'two_factor_secret', 'two_factor_recovery_codes', 'remember_token'])]
@@ -94,6 +94,29 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
     public function isStaff(): bool
     {
         return $this->role->isStaff();
+    }
+
+    /**
+     * Randevu alabilmek icin doldurulmasi gereken alanlar.
+     *
+     * Bu listenin TEK kaynagi burasi: middleware de, profil formu da,
+     * testler de buraya bakar. Ikinci bir kopya olsaydi, biri degisip
+     * digeri degismediginde kapi sessizce acik kalirdi.
+     *
+     * Personel muaf: yoneticiler zaten taninan kisiler, onlardan ogrenci
+     * numarasi istemek anlamsiz olur.
+     */
+    public function hasCompleteProfile(): bool
+    {
+        if ($this->isStaff()) {
+            return true;
+        }
+
+        return filled($this->name)
+            && filled($this->student_no)
+            && filled($this->faculty)
+            && filled($this->department)
+            && filled($this->phone);
     }
 
     /**

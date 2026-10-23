@@ -65,7 +65,16 @@ return [
     |
     */
 
-    'timezone' => 'UTC',
+    /*
+     * Varsayilan UTC degil Europe/Istanbul: uygulama tek bir sehirde, tek bir
+     * merkez icin calisiyor ve randevu saatleri yerel saattir. .env'deki
+     * APP_TIMEZONE ile degistirilebilir.
+     *
+     * Bu satir sabit 'UTC' iken uygulama 3 saat geride yasiyordu: gecmis saat
+     * filtresi, expires_at hesabi ve butun log zaman damgalari kaymisti.
+     * Saat dilimi hatalari sessizdir - hata vermez, sadece yanlis sonuc uretir.
+     */
+    'timezone' => env('APP_TIMEZONE', 'Europe/Istanbul'),
 
     /*
     |--------------------------------------------------------------------------

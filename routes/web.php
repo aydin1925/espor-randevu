@@ -4,6 +4,7 @@ use App\Livewire\Admin\Calendar\Index as CalendarIndex;
 use App\Livewire\Admin\Devices\Index as DeviceIndex;
 use App\Livewire\Admin\Reservations\Index as ReservationIndex;
 use App\Livewire\Reservations\Create as ReservationCreate;
+use App\Livewire\Profile\Complete as ProfileComplete;
 use App\Livewire\Reservations\Index as MyReservations;
 use Illuminate\Support\Facades\Route;
 
@@ -25,8 +26,14 @@ Route::view('kvkk', 'kvkk')->name('kvkk');
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 
-    Route::livewire('randevu', ReservationCreate::class)->name('reservations.create');
-    Route::livewire('randevularim', MyReservations::class)->name('reservations.index');
+    // Profil ekrani kapinin DISINDA kalmali, yoksa eksik profilli kullanici
+    // profilini tamamlayacagi sayfaya da giremez ve sonsuz donguye girer.
+    Route::livewire('profil-tamamla', ProfileComplete::class)->name('profile.complete');
+
+    Route::middleware('profile.complete')->group(function () {
+        Route::livewire('randevu', ReservationCreate::class)->name('reservations.create');
+        Route::livewire('randevularim', MyReservations::class)->name('reservations.index');
+    });
 });
 
 /*

@@ -231,6 +231,62 @@ Komutlar: `reservations:expire-pending` (saatlik),
 > Kurulmazsa sistem hata vermez, bu işler sadece hiç çalışmaz — sessiz
 > başarısızlık olduğu için dağıtım kontrol listesinde.
 
+### 17 — 23.10.2026 · Tarayıcı turu ve bulunan hatalar
+
+Tüm ekranlar tarayıcıda uçtan uca gezildi. Testlerin yakalayamadığı 6 sorun çıktı:
+
+| Bulgu | Durum |
+|---|---|
+Temiz kurulumda superadmin **doğrulanmamış** oluşuyordu (`email_verified_at` fillable değil, `AdminSeeder` sessizce düşürüyordu) → panele giremezdi | Düzeltildi |
+Kayıt formunda e-posta placeholder'ı ham Blade olarak görünüyordu (bileşen niteliğinde `{{ }}` çalışmaz, `:` ile bağlanmalı) | Düzeltildi |
+**Tailwind derlemesi bayattı** — yazılan tüm yeni ekranların sınıfları CSS'te yoktu, saat ızgarası tek sütun çıkıyordu | Düzeltildi (`npm run build`) |
+Saat kutuları ve cihaz kartları **isimsiz butonlardı** (ekran okuyucu "button" diyordu) | `aria-label` eklendi |
+Talep gönderildikten sonra onay mesajı sayfanın tepesinde kalıyor, kullanıcı göremiyordu | Gönderimde sayfa başa kaydırılıyor |
+Kenar çubuğunda starter kit'in GitHub/Docs bağlantıları duruyordu | Kaldırıldı |
+
+**Açık kalan:** auth ekranları (giriş, kayıt, şifre sıfırlama) hâlâ İngilizce —
+starter kit'ten geliyor, ayrı bir çeviri paketi gerekiyor.
+
+> **Dağıtım kontrol listesine:** Blade dosyası değiştikten sonra `npm run build`
+> çalıştırılmazsa yeni sınıflar CSS'e girmez. Tailwind yalnızca kaynak dosyalarda
+> **gördüğü** sınıfları üretir.
+
+### 18 — 23.10.2026 · Saat dilimi düzeltmesi + profil kapısı
+
+**Saat dilimi hatası.** Uygulama 3 saat geride yaşıyordu: `.env`'de
+`APP_TIMEZONE=Europe/Istanbul` yazılıydı ama `config/app.php` içinde satır
+sabit `'timezone' => 'UTC'` idi, `.env`'e hiç bakmıyordu. Saat 20:35'te
+18-19 slotu seçilebiliyordu. Etkilediği yerler: geçmiş saat filtresi,
+`expires_at`, bütün log zaman damgaları, zamanlanmış görevlerin tetiklenme anı.
+Varsayılan artık `env('APP_TIMEZONE', 'Europe/Istanbul')` — `.env` silinse bile
+doğru. Bekçi testi eklendi.
+
+**Kimlik kapısı girişten randevuya taşındı.** Önceki kurgu "sadece
+`@harran.edu.tr` kayıt olabilir" idi. Yeni kurgu: kayıt herkese açık, ama
+randevu almadan önce profil tamamlama zorunlu.
+
+- `EnsureProfileIsComplete` middleware randevu rotalarını koruyor; profil
+  sayfası bilerek kapının **dışında** (yoksa sonsuz döngü).
+- `/profil-tamamla`: ad soyad, öğrenci no, fakülte, bölüm, telefon.
+- `User::hasCompleteProfile()` tek kaynak — middleware, form ve testler
+  hep buraya bakıyor. Personel muaf.
+- Fakülte **açılır listeden** seçiliyor (14 fakülte + 4 YO + 14 MYO,
+  kaynak: harran.edu.tr 23.10.2026). Serbest metin olsaydı "Bilg. Müh.",
+  "bilgisayar mühendisliği" gibi varyasyonlar raporu kullanılamaz kılardı.
+  Liste `config/espor.php` içinde, veritabanında değil.
+- Sunucu, listede olmayan fakülteyi reddediyor — açılır listeyi tarayıcıda
+  değiştirmek saniyelik bir iş.
+- Öğrenci numarası/bölüm/telefon **kayıt formundan çıkarıldı**: Google ile
+  giren kullanıcı o formdan geçmiyor, tek kapı profil ekranı.
+- `ALLOWED_EMAIL_DOMAINS` boşaltıldı (silinmedi) ve gerekçesi `.env`'e yazıldı.
+  Kural kapalıyken herkesi geçiriyor; açmak için tek satır yeterli.
+- `student_no_verified_at` kolonu eklendi — bugün boş; üniversite ileride
+  numara sorgulama imkânı verirse kodun hiçbir yeri değişmeden kullanılacak.
+- 17 yeni test. **Toplam paket: 152/152.**
+
+> **Not:** kayıt artık herkese açık olduğu için otomatik hesap açma yüzeyi
+> oluştu. Karşılığı güvenlik paketindeki kayıt/giriş hız sınırı.
+
 ---
 
 ## Kapsam

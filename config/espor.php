@@ -52,4 +52,65 @@ return [
         'chat_id' => env('TELEGRAM_CHAT_ID'),
     ],
 
+    /*
+    |--------------------------------------------------------------------------
+    | Fakulte / yuksekokul listesi
+    |--------------------------------------------------------------------------
+    |
+    | Kaynak: harran.edu.tr, 23.10.2026.
+    |
+    | Veritabaninda degil config'de: yilda bir degisen, kullanicinin
+    | duzenlemedigi bir veri. Veritabanina koymak bir yonetim ekrani yazmayi
+    | gerektirirdi; burada yeni bir fakulte tek satirla eklenir.
+    |
+    | Serbest metin yerine liste: "Bilgisayar Muh.", "bilgisayar muhendisligi",
+    | "Bilg. Müh." gibi varyasyonlar raporu kullanilamaz hale getirir.
+    |
+    */
+
+    'faculties' => [
+
+        'Fakülteler' => [
+            'Diş Hekimliği Fakültesi',
+            'Eczacılık Fakültesi',
+            'Eğitim Fakültesi',
+            'Fen Edebiyat Fakültesi',
+            'Güzel Sanatlar Fakültesi',
+            'İktisadi ve İdari Bilimler Fakültesi',
+            'İlahiyat Fakültesi',
+            'Mühendislik Fakültesi',
+            'Sağlık Bilimleri Fakültesi',
+            'Siverek Uygulamalı Bilimler Fakültesi',
+            'Tıp Fakültesi',
+            'Turizm Fakültesi',
+            'Veteriner Fakültesi',
+            'Ziraat Fakültesi',
+        ],
+
+        'Yüksekokullar' => [
+            'Devlet Konservatuvarı',
+            'Mehmet Arabacı Beden Eğitimi ve Spor Yüksekokulu',
+            'Viranşehir Sağlık Yüksekokulu',
+            'Yabancı Diller Yüksekokulu',
+        ],
+
+        'Meslek Yüksekokulları' => [
+            'Akçakale Meslek Yüksekokulu',
+            'Birecik Meslek Yüksekokulu',
+            'Bozova Meslek Yüksekokulu',
+            'Ceylanpınar Tarım Meslek Yüksekokulu',
+            'Halfeti Meslek Yüksekokulu',
+            'Harran Meslek Yüksekokulu',
+            'Hilvan Meslek Yüksekokulu',
+            'Organize Sanayi Bölgesi Meslek Yüksekokulu',
+            'Sağlık Hizmetleri Meslek Yüksekokulu',
+            'Siverek Meslek Yüksekokulu',
+            'Suruç Meslek Yüksekokulu',
+            'Şanlıurfa Sosyal Bilimler Meslek Yüksekokulu',
+            'Şanlıurfa Teknik Bilimler Meslek Yüksekokulu',
+            'Viranşehir Meslek Yüksekokulu',
+        ],
+
+    ],
+
 ];

@@ -18,16 +18,13 @@ class RegistrationRulesTest extends TestCase
         return array_merge([
             'name' => 'Aydin Sahin',
             'email' => 'aydin.sahin@harran.edu.tr',
-            'student_no' => '200101001',
-            'department' => 'Bilgisayar Mühendisliği',
-            'phone' => '05551112233',
             'password' => 'Cok-Guclu-Sifre-123',
             'password_confirmation' => 'Cok-Guclu-Sifre-123',
             'kvkk' => '1',
         ], $overrides);
     }
 
-    public function test_universite_epostasiyla_kayit_olunur(): void
+    public function test_kayit_olunabilir(): void
     {
         $this->post('/register', $this->payload())
             ->assertSessionHasNoErrors();
@@ -36,31 +33,23 @@ class RegistrationRulesTest extends TestCase
 
         $this->assertNotNull($user);
         $this->assertSame(UserRole::Student, $user->role);
-        $this->assertSame('200101001', $user->student_no);
-        $this->assertSame('Bilgisayar Mühendisliği', $user->department);
     }
 
-    public function test_disaridan_eposta_reddedilir(): void
+    /**
+     * Ogrenci numarasi, fakulte, bolum ve telefon kayitta SORULMAZ.
+     * Onlar profil ekraninda toplaniyor; Google ile giren kullanici bu
+     * formdan hic gecmedigi icin tek kapi orasi.
+     */
+    public function test_ogrenci_bilgileri_kayitta_istenmez(): void
     {
-        $this->post('/register', $this->payload(['email' => 'biri@gmail.com']))
-            ->assertSessionHasErrors('email');
-
-        $this->assertSame(0, User::where('email', 'biri@gmail.com')->count());
-    }
-
-    public function test_benzer_gorunen_alan_adi_reddedilir(): void
-    {
-        // harran.edu.tr.sahte.com gibi bir adres gecmemeli
-        $this->post('/register', $this->payload(['email' => 'biri@harran.edu.tr.sahte.com']))
-            ->assertSessionHasErrors('email');
-    }
-
-    public function test_buyuk_harfli_eposta_kabul_edilir_ve_kucultulur(): void
-    {
-        $this->post('/register', $this->payload(['email' => 'Aydin.Sahin@Harran.Edu.Tr']))
+        $this->post('/register', $this->payload())
             ->assertSessionHasNoErrors();
 
-        $this->assertSame(1, User::where('email', 'aydin.sahin@harran.edu.tr')->count());
+        $user = User::first();
+
+        $this->assertNull($user->student_no);
+        $this->assertNull($user->faculty);
+        $this->assertFalse($user->hasCompleteProfile());
     }
 
     public function test_kvkk_onayi_olmadan_kayit_olunamaz(): void
@@ -83,20 +72,57 @@ class RegistrationRulesTest extends TestCase
         $this->assertNotNull($consent->consented_at);
     }
 
-    public function test_ogrenci_bilgileri_zorunlu(): void
+    public function test_buyuk_harfli_eposta_kucultulur(): void
     {
-        $this->post('/register', $this->payload([
-            'student_no' => '',
-            'department' => '',
-            'phone' => '',
-        ]))->assertSessionHasErrors(['student_no', 'department', 'phone']);
+        $this->post('/register', $this->payload(['email' => 'Aydin.Sahin@Harran.Edu.Tr']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, User::where('email', 'aydin.sahin@harran.edu.tr')->count());
+    }
+
+    // ------------------------------------------------ alan adi kisiti
+
+    /**
+     * Kisit su anda KAPALI (.env'de ALLOWED_EMAIL_DOMAINS bos).
+     * Asagidaki testler kisidi .env'den degil config'den kurar: testler
+     * ortam dosyasina bagli olmamali, yoksa baska bir makinede baska
+     * sonuc verir.
+     */
+    public function test_kisit_kapaliyken_her_alan_adi_kabul_edilir(): void
+    {
+        config(['espor.allowed_email_domains' => []]);
+
+        $this->post('/register', $this->payload(['email' => 'biri@gmail.com']))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(1, User::where('email', 'biri@gmail.com')->count());
+    }
+
+    public function test_kisit_acikken_disaridan_eposta_reddedilir(): void
+    {
+        config(['espor.allowed_email_domains' => ['harran.edu.tr']]);
+
+        $this->post('/register', $this->payload(['email' => 'biri@gmail.com']))
+            ->assertSessionHasErrors('email');
 
         $this->assertSame(0, User::count());
     }
 
-    public function test_superadmin_adresi_kisittan_muaf(): void
+    public function test_kisit_acikken_benzer_gorunen_alan_adi_reddedilir(): void
     {
-        config(['app.superadmin_email' => 'kurucu@gmail.com']);
+        config(['espor.allowed_email_domains' => ['harran.edu.tr']]);
+
+        // harran.edu.tr.sahte.com gecmemeli
+        $this->post('/register', $this->payload(['email' => 'biri@harran.edu.tr.sahte.com']))
+            ->assertSessionHasErrors('email');
+    }
+
+    public function test_kisit_acikken_superadmin_adresi_muaf(): void
+    {
+        config([
+            'espor.allowed_email_domains' => ['harran.edu.tr'],
+            'app.superadmin_email' => 'kurucu@gmail.com',
+        ]);
 
         $this->post('/register', $this->payload(['email' => 'kurucu@gmail.com']))
             ->assertSessionHasNoErrors();

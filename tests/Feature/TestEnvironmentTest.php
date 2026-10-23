@@ -23,6 +23,17 @@ class TestEnvironmentTest extends TestCase
         $this->assertBlank(config('espor.telegram.chat_id'));
     }
 
+    /**
+     * Saat dilimi hatasi hata vermez, sadece yanlis sonuc uretir: gecmis
+     * saat filtresi, expires_at ve butun zaman damgalari kayar. Bir kere
+     * yasandi (config/app.php'de sabit 'UTC' yaziyordu), tekrar etmesin.
+     */
+    public function test_saat_dilimi_istanbul(): void
+    {
+        $this->assertSame('Europe/Istanbul', config('app.timezone'));
+        $this->assertSame('Europe/Istanbul', date_default_timezone_get());
+    }
+
     public function test_mail_gercekten_gonderilmiyor(): void
     {
         $this->assertSame('array', config('mail.default'));

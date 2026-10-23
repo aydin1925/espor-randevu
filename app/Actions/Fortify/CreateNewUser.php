@@ -24,19 +24,18 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
+        /*
+         * Ogrenci numarasi, fakulte, bolum ve telefon burada SORULMAZ.
+         * Onlar /profil-tamamla ekraninda toplaniyor, cunku Google ile
+         * giren kullanici bu formdan hic gecmiyor. Tek kapi olmasi icin
+         * ikisi de ayni yere yonlendiriliyor.
+         */
         Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
-            'student_no' => ['required', 'string', 'max:20'],
-            'department' => ['required', 'string', 'max:120'],
-            'phone' => ['required', 'string', 'max:20'],
             'kvkk' => ['accepted'],
         ], [
             'kvkk.accepted' => 'Devam edebilmek için aydınlatma metnini onaylaman gerekiyor.',
-        ], [
-            'student_no' => 'öğrenci numarası',
-            'department' => 'bölüm',
-            'phone' => 'telefon',
         ])->validate();
 
         // Kullanici ve riza kaydi birlikte olusur: biri yazilip digeri
@@ -47,9 +46,6 @@ class CreateNewUser implements CreatesNewUsers
                 'email' => Str::lower(trim($input['email'])),
                 'password' => $input['password'],
                 'role' => UserRole::Student,
-                'student_no' => $input['student_no'],
-                'department' => $input['department'],
-                'phone' => $input['phone'],
             ]);
 
             KvkkConsent::create([

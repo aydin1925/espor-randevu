@@ -206,6 +206,10 @@ class Create extends Component
 
         $this->clearSelection();
         $this->studentNote = '';
+
+        // Onay mesaji sayfanin tepesinde; form uzun oldugu icin kullanici
+        // gonderdikten sonra onu goremiyordu. Tepeye tasiyoruz.
+        $this->js('window.scrollTo({ top: 0, behavior: "smooth" })');
     }
 
     // -------------------------------------------------------------- yardimci

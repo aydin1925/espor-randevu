@@ -33,6 +33,17 @@ class UserFactory extends Factory
             'two_factor_secret' => null,
             'two_factor_recovery_codes' => null,
             'two_factor_confirmed_at' => null,
+
+            /*
+             * Fabrika varsayilan olarak PROFILI TAM bir ogrenci uretir.
+             * Sebebi: testlerin cogu "kullanici giris yapmis ve sistemi
+             * kullaniyor" senaryosunu kuruyor. Eksik profil istisnai bir
+             * durum, onu isteyen test alanlari acikca null'lar.
+             */
+            'student_no' => (string) fake()->numberBetween(200100000, 202599999),
+            'faculty' => fake()->randomElement(config('espor.faculties.Fakülteler', ['Mühendislik Fakültesi'])),
+            'department' => fake()->randomElement(['Bilgisayar Mühendisliği', 'Elektrik-Elektronik Mühendisliği', 'Makine Mühendisliği']),
+            'phone' => '0555'.fake()->numerify('#######'),
         ];
     }
 
