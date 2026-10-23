@@ -14,6 +14,7 @@ use App\Models\Setting;
 use App\Models\User;
 use App\Notifications\ReservationApproved;
 use App\Notifications\ReservationCancelledByCenter;
+use App\Notifications\ReservationExpired;
 use App\Notifications\ReservationRejected;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
@@ -429,6 +430,80 @@ class ReservationService
         }
 
         return $cancelled;
+    }
+
+    /**
+     * Suresi dolan bekleyen talepleri dusurur ve slotlarini serbest birakir.
+     *
+     * Zamanlanmis gorevden cagrilir. Her randevu KENDI transaction'inda
+     * islenir: 50 talepten biri patlarsa digerleri yine duser. Hepsini tek
+     * transaction'a koysaydik tek bir hata butun isi geri alirdi.
+     *
+     * @return int dusurulen talep sayisi
+     */
+    public function expirePending(): int
+    {
+        $count = 0;
+
+        Reservation::query()
+            ->where('status', ReservationStatus::Pending)
+            ->whereNotNull('expires_at')
+            ->where('expires_at', '<=', now())
+            ->with('user')
+            ->chunkById(100, function ($reservations) use (&$count): void {
+                foreach ($reservations as $reservation) {
+                    DB::transaction(function () use ($reservation): void {
+                        $reservation->update(['status' => ReservationStatus::Expired]);
+                        $reservation->slots()->delete();
+
+                        $this->logger->log(
+                            action: 'reservation.expired',
+                            subject: $reservation,
+                            description: sprintf(
+                                '#%d numarali talep karara baglanmadigi icin dustu.',
+                                $reservation->id,
+                            ),
+                        );
+                    });
+
+                    $reservation->user?->notify(new ReservationExpired($reservation));
+                    $count++;
+                }
+            });
+
+        return $count;
+    }
+
+    /**
+     * Saati gecmis onayli randevulari "tamamlandi" yapar.
+     *
+     * Slot satirlari SILINMEZ: o saatler gecmiste kaldi, kimse yeniden
+     * alamaz zaten, ve gecmis doluluk raporlarin kaynagi.
+     *
+     * @return int tamamlanan randevu sayisi
+     */
+    public function completeFinished(): int
+    {
+        $count = 0;
+
+        Reservation::query()
+            ->where('status', ReservationStatus::Approved)
+            ->where('ends_at', '<=', now())
+            ->chunkById(100, function ($reservations) use (&$count): void {
+                foreach ($reservations as $reservation) {
+                    $reservation->update(['status' => ReservationStatus::Completed]);
+
+                    $this->logger->log(
+                        action: 'reservation.completed',
+                        subject: $reservation,
+                        description: sprintf('#%d numarali randevu tamamlandi.', $reservation->id),
+                    );
+
+                    $count++;
+                }
+            });
+
+        return $count;
     }
 
     /**

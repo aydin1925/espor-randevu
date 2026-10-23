@@ -1,8 +1,30 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
-use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Schedule;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+/*
+|--------------------------------------------------------------------------
+| Zamanlanmis gorevler
+|--------------------------------------------------------------------------
+|
+| Bu tanimlar tek basina bir sey yapmaz. Sunucuda dakikada bir calisan
+| TEK bir cron satiri gerekir; hangi gorevin sirasi geldigine Laravel
+| kendi karar verir:
+|
+|   * * * * * cd /proje/yolu && php artisan schedule:run >> /dev/null 2>&1
+|
+| Cron kurulmazsa sistem hata vermez - bu isler yalnizca hic calismaz.
+| Sessiz basarisizlik oldugu icin dagitim kontrol listesine yazilmali.
+|
+| withoutOverlapping(): bir calistirma uzun surerse ikincisi baslamaz,
+| boylece ayni talebi iki surec birden dusurmeye calismaz.
+|
+*/
+
+Schedule::command('reservations:expire-pending')
+    ->hourly()
+    ->withoutOverlapping();
+
+Schedule::command('reservations:complete-finished')
+    ->everyFifteenMinutes()
+    ->withoutOverlapping();

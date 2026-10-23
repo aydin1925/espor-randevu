@@ -205,6 +205,32 @@ kuyruk `sync` olduğu için her randevu oluşturmada Telegram işi anında çal�
 Ölçüm: `database` sürücüsü 8 ms/çağrı, `sync` 421 ms/çağrı — yani canlıda sorun
 yok, testlere özgü. Bildirim konusu olmayan test sınıflarında `Queue::fake()`.
 
+### 16 — 23.10.2026 · Zamanlanmış görevler
+
+İki açık kapatıldı — ikisi de daha önce yazılmış ama işlenmeyen alanlardı:
+
+- **Süresi dolan talepler düşüyor.** `expires_at` geçmiş bekleyen talepler
+  `expired` durumuna geçiyor, slotları siliniyor, öğrenciye mail gidiyor.
+- **Biten randevular tamamlanıyor.** Saati geçmiş onaylı randevular `completed`
+  oluyor. Slotları **silinmiyor** — geçmiş doluluk raporların kaynağı.
+
+Yeni durum `expired`, `cancelled`'dan ayrı: iptali biri yapar, süre dolması
+kimsenin kararı değildir. Raporda "kaç talep karara bağlanmadan düştü" sayısı
+yöneticilerin panele ne sıklıkta baktığını gösterir.
+
+Her randevu kendi transaction'ında işleniyor: 50 talepten biri patlarsa
+diğerleri yine düşüyor.
+
+Komutlar: `reservations:expire-pending` (saatlik),
+`reservations:complete-finished` (15 dakikada bir).
+
+- 9 test. **Toplam paket: 140/140.**
+
+> **Cron henüz kurulmadı.** Sunucuda tek satır gerekiyor:
+> `* * * * * cd /proje/yolu && php artisan schedule:run >> /dev/null 2>&1`
+> Kurulmazsa sistem hata vermez, bu işler sadece hiç çalışmaz — sessiz
+> başarısızlık olduğu için dağıtım kontrol listesinde.
+
 ---
 
 ## Kapsam
