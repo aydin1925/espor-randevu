@@ -33,4 +33,23 @@ return [
 
     'kvkk_version' => env('KVKK_VERSION', '1.0'),
 
+    /*
+    |--------------------------------------------------------------------------
+    | Telegram bildirimi
+    |--------------------------------------------------------------------------
+    |
+    | Yeni randevu talebi geldiginde yoneticilere haber verilir. Token veya
+    | sohbet kimligi bos birakilirsa bildirim sessizce atlanir; sistem
+    | Telegram'siz da calisir.
+    |
+    | Token @BotFather'dan alinir. Sohbet kimligi icin bota bir mesaj atip
+    | https://api.telegram.org/bot<TOKEN>/getUpdates adresine bakilir.
+    |
+    */
+
+    'telegram' => [
+        'bot_token' => env('TELEGRAM_BOT_TOKEN'),
+        'chat_id' => env('TELEGRAM_CHAT_ID'),
+    ],
+
 ];

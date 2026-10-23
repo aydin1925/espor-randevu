@@ -166,6 +166,24 @@ Tasarım birkaç turda sadeleşti: cihaz × saat matrisi yerine **saat kutuları
 - 9 yeni test. Starter kit'in 3 testi yeni kurallara uyarlandı.
 - **Toplam paket: 110/110 geçiyor.**
 
+### 14 — 23.10.2026 · Bildirimler
+
+- Öğrenciye mail: randevu **onaylandı** / **reddedildi** (gerekçesiyle birlikte).
+- Yöneticiye Telegram: yeni talep geldiğinde özet + panel bağlantısı.
+- Her ikisi de **kuyrukta** çalışıyor; yavaş bir SMTP veya Telegram sunucusu
+  öğrencinin "Gönder" tıklamasını bekletmiyor.
+- Bildirimler **transaction'ın dışında** tetikleniyor. İçeride olsalardı
+  veritabanı kilidi ağ çağrısı boyunca açık kalır, kuyruk işi de randevu
+  henüz commit edilmeden çalışabilirdi.
+- Telegram ayarı boşsa sistem sessizce atlıyor; bildirim gitmemesi randevu
+  akışını durdurmuyor. Hata loglanıyor, istisna fırlatılmıyor.
+- 7 test, biri Telegram tamamen çöktüğünde randevunun yine de oluştuğunu doğruluyor.
+- **Toplam paket: 117/117 geçiyor.**
+
+> **Kuyruk çalışmazsa bildirim gitmez.** Yerelde ikinci bir terminalde
+> `php artisan queue:work`. Hostinger'da dakikada bir cron:
+> `php /home/KULLANICI/espormerkezi/artisan queue:work --stop-when-empty --max-time=55`
+
 ---
 
 ## Kapsam

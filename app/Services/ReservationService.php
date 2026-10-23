@@ -5,12 +5,15 @@ namespace App\Services;
 use App\Enums\DeviceType;
 use App\Enums\ReservationStatus;
 use App\Exceptions\ReservationException;
+use App\Jobs\SendTelegramMessage;
 use App\Models\Device;
 use App\Models\Reservation;
 use App\Models\ReservationPerson;
 use App\Models\ReservationSlot;
 use App\Models\Setting;
 use App\Models\User;
+use App\Notifications\ReservationApproved;
+use App\Notifications\ReservationRejected;
 use Carbon\CarbonImmutable;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Collection;
@@ -54,7 +57,7 @@ class ReservationService
         $this->assertPeopleConsistent($personCount, $people);
         $this->assertWithinQuota($user, $slots);
 
-        return DB::transaction(function () use (
+        $reservation = DB::transaction(function () use (
             $user, $startsAt, $endsAt, $type, $deviceCount, $personCount, $people, $slots, $data
         ): Reservation {
             $assigned = $this->assignDevices($slots, $type, $deviceCount, $personCount);
@@ -105,6 +108,36 @@ class ReservationService
 
             return $reservation->load(['slots.device', 'people']);
         });
+
+        // Bildirim transaction'in DISINDA. Icinde olsaydi iki sorun olurdu:
+        // 1) Telegram yavaslarsa veritabani kilidi o sure boyunca acik kalirdi
+        // 2) Kuyruk isi, randevu henuz commit edilmeden calismaya baslayabilirdi
+        $this->notifyStaffOfNewRequest($reservation, $user);
+
+        return $reservation;
+    }
+
+    private function notifyStaffOfNewRequest(Reservation $reservation, User $user): void
+    {
+        $devices = $reservation->slots->pluck('device.code')->unique()->sort()->implode(', ');
+
+        SendTelegramMessage::dispatch(sprintf(
+            "<b>Yeni randevu talebi</b>\n".
+            "#%d · %s\n".
+            "%s – %s\n".
+            "%d × %s%s\n".
+            "%d kişi\n\n".
+            '%s',
+            $reservation->id,
+            $user->name,
+            $reservation->starts_at->format('d.m.Y H:i'),
+            $reservation->ends_at->format('H:i'),
+            $reservation->device_count,
+            $reservation->device_type->label(),
+            $devices !== '' ? ' ('.$devices.')' : '',
+            $reservation->person_count,
+            route('panel.reservations.index'),
+        ));
     }
 
     /**
@@ -288,7 +321,11 @@ class ReservationService
             actor: $admin,
         );
 
-        return $reservation->refresh();
+        $reservation->refresh();
+
+        $reservation->user?->notify(new ReservationApproved($reservation->load('slots.device')));
+
+        return $reservation;
     }
 
     /**
@@ -307,7 +344,7 @@ class ReservationService
             throw ReservationException::rejectReasonRequired();
         }
 
-        return DB::transaction(function () use ($reservation, $admin, $reason): Reservation {
+        $rejected = DB::transaction(function () use ($reservation, $admin, $reason): Reservation {
             $reservation->update([
                 'status' => ReservationStatus::Rejected,
                 'reject_reason' => $reason,
@@ -328,6 +365,10 @@ class ReservationService
 
             return $reservation->refresh();
         });
+
+        $rejected->user?->notify(new ReservationRejected($rejected));
+
+        return $rejected;
     }
 
     /**
