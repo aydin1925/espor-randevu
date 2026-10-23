@@ -225,8 +225,10 @@ class ReservationDecisionTest extends TestCase
     {
         $reservation = $this->pendingReservation();
 
+        // Yetki hatasi: "iptal edilemez" degil, "yetkin yok" demeli -
+        // ikisi farkli sorunlar ve mesajlari da farkli olmali
         $this->expectException(ReservationException::class);
-        $this->expectExceptionMessage('iptal edilemez');
+        $this->expectExceptionMessage('yetkin yok');
 
         $this->service->cancel($reservation, $this->student());
     }

@@ -40,25 +40,16 @@ class ReservationPolicy
     }
 
     /**
-     * Iptal: personel her zaman, ogrenci ise kendi randevusunu
-     * ayarlardaki son iptal suresi dolmadan iptal edebilir.
+     * Iptal YETKISI: personel her randevuyu, ogrenci yalnizca kendi
+     * randevusunu iptal edebilir.
+     *
+     * Son iptal suresi ve randevunun sonuclanmis olmasi burada KONTROL
+     * EDILMEZ; onlar durum sorusudur ve ReservationService'te ele alinir.
+     * Boylece ogrenci "yetkin yok" yerine "randevuya 2 saatten az kaldi"
+     * gibi dogru mesaji gorur.
      */
     public function cancel(User $user, Reservation $reservation): bool
     {
-        if ($reservation->status->isFinal()) {
-            return false;
-        }
-
-        if ($user->isStaff()) {
-            return true;
-        }
-
-        if ($reservation->user_id !== $user->id) {
-            return false;
-        }
-
-        $deadlineHours = (int) Setting::get('cancellation_deadline_hours', 2);
-
-        return now()->addHours($deadlineHours)->lessThanOrEqualTo($reservation->starts_at);
+        return $user->isStaff() || $reservation->user_id === $user->id;
     }
 }

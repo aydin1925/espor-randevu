@@ -135,6 +135,19 @@ Tasarım birkaç turda sadeleşti: cihaz × saat matrisi yerine **saat kutuları
   Yetki *kim olduğun*, durum *neyin olduğu* sorusudur — ayrıldı.
 - 8 test. **Toplam paket: 93/93 geçiyor.**
 
+### 12 — 23.10.2026 · Randevularım ekranı ve iptal
+
+- `/randevularim`: öğrencinin kendi talepleri, filtre (yaklaşan / geçmiş / tümü).
+- Durum rozeti, atanan cihazlar, ret gerekçesi, bekleyen talebin düşme zamanı.
+- İptal butonu yalnızca gerçekten iptal edilebilen randevularda görünüyor;
+  kural `ReservationService::canCancel()` içinde, ekran kendi kopyasını tutmuyor.
+- Sahiplik kontrolü **iki katmanda**: sorguda (`where user_id`) ve serviste (Gate).
+- `ReservationPolicy::cancel` de yetki/durum ayrımına göre sadeleştirildi;
+  süresi geçmiş iptal artık 403 yerine "2 saatten az kaldı" mesajı veriyor.
+- 8 test, biri doğrudan IDOR denemesi: başkasının randevu id'si gönderildiğinde
+  kayıt bulunamıyor ve el değmemiş kalıyor.
+- **Toplam paket: 101/101 geçiyor.**
+
 ---
 
 ## Kapsam

@@ -85,4 +85,9 @@ class ReservationException extends RuntimeException
     {
         return new self('Bu işlem için yetkin yok.');
     }
+
+    public static function cancellationDeadlinePassed(int $hours): self
+    {
+        return new self("Randevuya {$hours} saatten az kaldığı için iptal edilemez.");
+    }
 }

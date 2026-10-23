@@ -16,8 +16,12 @@
                         {{ __('Dashboard') }}
                     </flux:sidebar.item>
 
-                    <flux:sidebar.item icon="calendar-days" :href="route('reservations.create')" :current="request()->routeIs('reservations.*')" wire:navigate>
+                    <flux:sidebar.item icon="calendar-days" :href="route('reservations.create')" :current="request()->routeIs('reservations.create')" wire:navigate>
                         {{ __('Randevu al') }}
+                    </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="list-bullet" :href="route('reservations.index')" :current="request()->routeIs('reservations.index')" wire:navigate>
+                        {{ __('Randevularım') }}
                     </flux:sidebar.item>
                 </flux:sidebar.group>
 

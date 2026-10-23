@@ -339,12 +339,18 @@ class ReservationService
      */
     public function cancel(Reservation $reservation, User $actor): Reservation
     {
+        if (Gate::forUser($actor)->denies('cancel', $reservation)) {
+            throw ReservationException::notAllowed();
+        }
+
         if ($reservation->status->isFinal()) {
             throw ReservationException::cannotCancel();
         }
 
-        if (Gate::forUser($actor)->denies('cancel', $reservation)) {
-            throw ReservationException::cannotCancel();
+        $deadlineHours = (int) Setting::get('cancellation_deadline_hours', 2);
+
+        if (! $actor->isStaff() && ! $this->withinCancellationWindow($reservation, $deadlineHours)) {
+            throw ReservationException::cancellationDeadlinePassed($deadlineHours);
         }
 
         return DB::transaction(function () use ($reservation, $actor): Reservation {
@@ -387,5 +393,34 @@ class ReservationService
         if (Gate::forUser($admin)->denies('decide', $reservation)) {
             throw ReservationException::notAllowed();
         }
+    }
+
+    private function withinCancellationWindow(Reservation $reservation, int $deadlineHours): bool
+    {
+        return now()->addHours($deadlineHours)->lessThanOrEqualTo($reservation->starts_at);
+    }
+
+    /**
+     * Arayuzun "Iptal et" dugmesini gosterip gostermeyecegini sorabilmesi icin.
+     * Kuralin tek kaynagi burasi; ekran kendi kopyasini tutmaz.
+     */
+    public function canCancel(Reservation $reservation, User $actor): bool
+    {
+        if (Gate::forUser($actor)->denies('cancel', $reservation)) {
+            return false;
+        }
+
+        if ($reservation->status->isFinal()) {
+            return false;
+        }
+
+        if ($actor->isStaff()) {
+            return true;
+        }
+
+        return $this->withinCancellationWindow(
+            $reservation,
+            (int) Setting::get('cancellation_deadline_hours', 2),
+        );
     }
 }

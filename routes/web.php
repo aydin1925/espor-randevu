@@ -3,6 +3,7 @@
 use App\Livewire\Admin\Devices\Index as DeviceIndex;
 use App\Livewire\Admin\Reservations\Index as ReservationIndex;
 use App\Livewire\Reservations\Create as ReservationCreate;
+use App\Livewire\Reservations\Index as MyReservations;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -23,6 +24,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::view('dashboard', 'dashboard')->name('dashboard');
 
     Route::livewire('randevu', ReservationCreate::class)->name('reservations.create');
+    Route::livewire('randevularim', MyReservations::class)->name('reservations.index');
 });
 
 /*
