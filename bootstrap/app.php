@@ -15,6 +15,13 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'staff' => App\Http\Middleware\EnsureUserIsStaff::class,
             'profile.complete' => App\Http\Middleware\EnsureProfileIsComplete::class,
+            'idle.timeout' => App\Http\Middleware\EnsureSessionIsNotIdle::class,
+        ]);
+
+        // Guvenlik basliklari her yanitta bulunmali, bu yuzden rota
+        // bazinda degil web grubuna ekleniyor.
+        $middleware->web(append: [
+            App\Http\Middleware\SecurityHeaders::class,
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {

@@ -51,7 +51,7 @@ Route::middleware(['auth', 'verified'])->group(function () {
 |
 */
 
-Route::middleware(['auth', 'verified', 'staff'])
+Route::middleware(['auth', 'verified', 'staff', 'idle.timeout'])
     ->prefix('panel')
     ->name('panel.')
     ->group(function () {

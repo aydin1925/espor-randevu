@@ -35,6 +35,20 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Panelde bosta kalma zaman asimi (dakika)
+    |--------------------------------------------------------------------------
+    |
+    | Yonetim panelinde bu sure boyunca islem yapilmazsa oturum kapanir.
+    | Ogrenci tarafi etkilenmez: panelde butun ogrencilerin kisisel verileri
+    | var, ortak kullanilan bir bilgisayarda acik kalmis bir yonetici ekrani
+    | ciddi bir risk. 0 yazilirsa kontrol devre disi kalir.
+    |
+    */
+
+    'admin_idle_timeout_minutes' => (int) env('ADMIN_IDLE_TIMEOUT_MINUTES', 30),
+
+    /*
+    |--------------------------------------------------------------------------
     | Telegram bildirimi
     |--------------------------------------------------------------------------
     |

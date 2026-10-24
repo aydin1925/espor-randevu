@@ -101,7 +101,12 @@ return [
     |
     */
 
-    'middleware' => ['web'],
+    /*
+     | ThrottleAuthEndpoints butun Fortify rotalarina takilir ama yalnizca
+     | kayit ve sifre sifirlama POST uclarina sinir uygular. Girisin siniri
+     | FortifyServiceProvider icindeki 'login' limiter'inda tanimli.
+     */
+    'middleware' => ['web', \App\Http\Middleware\ThrottleAuthEndpoints::class],
 
     /*
     |--------------------------------------------------------------------------

@@ -313,6 +313,35 @@ randevu almadan önce profil tamamlama zorunlu.
 > modundan **Publish** edilmeli. Testing modunda yalnızca eklenen test
 > kullanıcıları girebilir ve oturumlar 7 günde bir düşer.
 
+### 20 — 23.10.2026 · Güvenlik paketi
+
+Zaten var olanlar (starter kit'ten, kontrol edildi):
+- Giriş denemesi sınırı: dakikada 5, e-posta + IP başına
+- Şifre politikası: canlıda 12 karakter, karışık harf, rakam, sembol ve
+  **sızmış şifre kontrolü** (HaveIBeenPwned); yerelde gevşek
+- Oturum çerezi `http_only`, `same_site=lax`, içerik şifreli
+
+Eklenenler:
+- **Kayıt ve şifre sıfırlama uçlarına hız sınırı.** Kayıt kısıtı kalktığı
+  için toplu hesap açma yüzeyi oluşmuştu; dakikada 5 deneme.
+- **Panelde boşta kalma zaman aşımı** (30 dk, ayarlanabilir). Öğrenci tarafı
+  etkilenmiyor: panelde bütün öğrencilerin kişisel verileri var.
+- **Güvenlik başlıkları**: `nosniff`, `X-Frame-Options: DENY`,
+  `Referrer-Policy`, `Permissions-Policy`. CSP bilerek eklenmedi —
+  Livewire/Flux satır içi stil kullanıyor, dikkatsiz bir CSP paneli bozar.
+- `SESSION_SECURE_COOKIE` eklendi; yerelde `false`, **canlıda `true` olacak**.
+
+**Testin yakaladığı tasarım hatası:** hız sınırı anahtarını e-posta + IP
+yapmıştım. Kayıtta bu tamamen etkisiz: saldırgan her denemede farklı e-posta
+kullanır, her biri ayrı anahtar olur. Kayıt sınırı artık **yalnızca IP**
+üzerinden; şifre sıfırlamada e-posta + IP kaldı, çünkü oradaki tehdit
+belirli bir kişiye mail bombardımanı.
+
+- 16 test. **Toplam paket: 173/173.**
+
+> **Canlıya çıkarken:** `SESSION_SECURE_COOKIE=true`, `APP_DEBUG=false`,
+> `APP_ENV=production`. Sonuncusu şifre politikasını da sıkılaştırır.
+
 ---
 
 ## Kapsam
