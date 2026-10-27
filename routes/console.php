@@ -28,3 +28,9 @@ Schedule::command('reservations:expire-pending')
 Schedule::command('reservations:complete-finished')
     ->everyFifteenMinutes()
     ->withoutOverlapping();
+
+// Gece yedegi. Saat 03:00 secildi: merkez 24 saat acik olsa da o saatte
+// trafik en dusuk, yedek alma sirasindaki yavaslama kimseyi etkilemez.
+Schedule::command('backup:database')
+    ->dailyAt('03:00')
+    ->withoutOverlapping();

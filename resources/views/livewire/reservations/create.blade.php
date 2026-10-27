@@ -5,6 +5,8 @@
         <flux:text class="mt-1">Cihaz türünü ve kişi sayısını seç, sonra uygun saatleri işaretle.</flux:text>
     </div>
 
+    <x-announcement-list :announcements="$announcements" />
+
     @if ($successMessage)
         <flux:callout variant="success" icon="check-circle" :heading="$successMessage" />
     @endif

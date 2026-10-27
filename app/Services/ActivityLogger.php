@@ -25,7 +25,30 @@ class ActivityLogger
         ?string $description = null,
         array $meta = [],
         ?User $actor = null,
+        bool $anonymous = false,
     ): ActivityLog {
+        /*
+         * $anonymous: kaydi KIMSEYE baglamadan yaz.
+         *
+         * actor: null gecmek yetmez - o "oturumdaki kullaniciyi kullan"
+         * demektir. Anonim geri bildirimde bu, kaydi zaman damgasiyla
+         * eslestirerek yazani bulmayi mumkun kilardi. IP ve tarayici
+         * bilgisi de ayni sebeple yazilmaz; ikisi de kimlige goturur.
+         */
+        if ($anonymous) {
+            return ActivityLog::create([
+                'user_id' => null,
+                'actor_role' => null,
+                'action' => $action,
+                'subject_type' => $subject ? $subject::class : null,
+                'subject_id' => $subject?->getKey(),
+                'description' => $description,
+                'meta' => $meta !== [] ? $meta : null,
+                'ip' => null,
+                'user_agent' => null,
+            ]);
+        }
+
         // Servisler HTTP istegi disindan da calisabilir (cron, konsol komutu).
         // O yuzden islemi yapan kullanici acikca gecilebilir; gecilmezse
         // oturumdaki kullaniciya dusulur.

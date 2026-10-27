@@ -3,10 +3,14 @@
 namespace App\Livewire\Reservations;
 
 use App\Exceptions\ReservationException;
+use App\Models\Feedback;
 use App\Models\Reservation;
 use App\Models\Setting;
+use App\Services\ActivityLogger;
 use App\Services\ReservationService;
+use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
 use Livewire\Attributes\Title;
 use Livewire\Component;
@@ -34,6 +38,96 @@ class Index extends Component
     public function updatedFilter(): void
     {
         $this->resetPage();
+    }
+
+    public ?int $ratingReservationId = null;
+
+    public int $rating = 5;
+
+    public string $comment = '';
+
+    public bool $isAnonymous = false;
+
+    public function startRating(int $reservationId): void
+    {
+        $this->message = '';
+        $this->errorMessage = '';
+
+        $reservation = Reservation::query()
+            ->where('user_id', Auth::id())
+            ->findOrFail($reservationId);
+
+        if (! $reservation->canBeRated()) {
+            $this->errorMessage = 'Bu randevu için değerlendirme yapılamaz.';
+
+            return;
+        }
+
+        $this->ratingReservationId = $reservation->id;
+        $this->rating = 5;
+        $this->comment = '';
+        $this->isAnonymous = false;
+        $this->resetValidation();
+
+        Flux::modal('rate-reservation')->show();
+    }
+
+    public function submitRating(ActivityLogger $logger): void
+    {
+        $reservation = Reservation::query()
+            ->where('user_id', Auth::id())
+            ->findOrFail($this->ratingReservationId);
+
+        if (! $reservation->canBeRated()) {
+            $this->errorMessage = 'Bu randevu için değerlendirme yapılamaz.';
+            Flux::modal('rate-reservation')->close();
+
+            return;
+        }
+
+        $this->validate([
+            'rating' => ['required', 'integer', 'min:1', 'max:5'],
+            'comment' => ['nullable', 'string', 'max:1000'],
+        ], attributes: [
+            'rating' => 'puan',
+            'comment' => 'yorum',
+        ]);
+
+        DB::transaction(function () use ($reservation): void {
+            Feedback::create([
+                /*
+                 * Anonimse ne kullanici ne randevu baglanir. Biri bile
+                 * saklansaydi yonetici yazani bulabilirdi ve "anonim"
+                 * sozu yalan olurdu.
+                 */
+                'reservation_id' => $this->isAnonymous ? null : $reservation->id,
+                'user_id' => $this->isAnonymous ? null : $reservation->user_id,
+                'rating' => $this->rating,
+                'comment' => $this->comment !== '' ? $this->comment : null,
+                'is_anonymous' => $this->isAnonymous,
+                'status' => 'pending',
+            ]);
+
+            // Damga her durumda randevuya konur: tek degerlendirme kurali
+            // anonimlikten bagimsiz calismali.
+            $reservation->update(['feedback_given_at' => now()]);
+        });
+
+        $logger->log(
+            action: 'feedback.submitted',
+            // Anonimse hangi randevuya ait oldugu LOGA da yazilmaz
+            subject: $this->isAnonymous ? null : $reservation,
+            description: $this->isAnonymous
+                ? 'Anonim geri bildirim gonderildi.'
+                : '#'.$reservation->id.' numarali randevu icin geri bildirim gonderildi.',
+            actor: $this->isAnonymous ? null : Auth::user(),
+            // actor: null YETMEZ - o "oturumdakini kullan" demek.
+            anonymous: $this->isAnonymous,
+        );
+
+        Flux::modal('rate-reservation')->close();
+        $this->reset('ratingReservationId', 'comment', 'isAnonymous');
+        $this->message = 'Değerlendirmen için teşekkürler.';
     }
 
     public function cancel(int $reservationId, ReservationService $reservations): void

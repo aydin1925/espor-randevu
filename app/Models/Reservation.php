@@ -13,7 +13,7 @@ class Reservation extends Model
 {
     protected $fillable = [
         'user_id', 'starts_at', 'ends_at', 'device_type', 'device_count', 'person_count',
-        'status', 'student_note', 'reject_reason', 'cancel_reason',
+        'status', 'student_note', 'reject_reason', 'cancel_reason', 'feedback_given_at',
         'decided_by', 'decided_at', 'cancelled_by', 'cancelled_at', 'expires_at',
     ];
 
@@ -24,6 +24,7 @@ class Reservation extends Model
             'ends_at' => 'datetime',
             'decided_at' => 'datetime',
             'cancelled_at' => 'datetime',
+            'feedback_given_at' => 'datetime',
             'expires_at' => 'datetime',
             'status' => ReservationStatus::class,
             'device_type' => DeviceType::class,
@@ -79,5 +80,17 @@ class Reservation extends Model
     public function scopeStatus(Builder $query, ReservationStatus $status): Builder
     {
         return $query->where('status', $status);
+    }
+
+    /**
+     * Geri bildirim yazilabilir mi?
+     *
+     * Yalnizca TAMAMLANMIS randevular degerlendirilebilir - merkezi
+     * gercekten kullanmis biri yazsin diye. Ve her randevu icin bir kez.
+     */
+    public function canBeRated(): bool
+    {
+        return $this->status === ReservationStatus::Completed
+            && $this->feedback_given_at === null;
     }
 }

@@ -52,16 +52,24 @@
                     </div>
                 </div>
 
-                @if ($cancellable[$reservation->id] ?? false)
-                    <flux:button
-                        size="sm"
-                        variant="ghost"
-                        wire:click="cancel({{ $reservation->id }})"
-                        wire:confirm="Bu randevuyu iptal etmek istediğine emin misin?"
-                    >
-                        İptal et
-                    </flux:button>
-                @endif
+                <div class="flex gap-2">
+                    @if ($reservation->canBeRated())
+                        <flux:button size="sm" variant="primary" wire:click="startRating({{ $reservation->id }})">
+                            Değerlendir
+                        </flux:button>
+                    @endif
+
+                    @if ($cancellable[$reservation->id] ?? false)
+                        <flux:button
+                            size="sm"
+                            variant="ghost"
+                            wire:click="cancel({{ $reservation->id }})"
+                            wire:confirm="Bu randevuyu iptal etmek istediğine emin misin?"
+                        >
+                            İptal et
+                        </flux:button>
+                    @endif
+                </div>
             </div>
 
             @if ($reservation->status === \App\Enums\ReservationStatus::Pending)
@@ -105,4 +113,45 @@
     @if ($reservations->hasPages())
         <flux:pagination :paginator="$reservations" />
     @endif
+
+    <flux:modal name="rate-reservation" class="md:w-[30rem]">
+        <form wire:submit="submitRating" class="space-y-5">
+            <div>
+                <flux:heading size="lg">Değerlendir</flux:heading>
+                <flux:text class="mt-2">
+                    Merkezi kullanma deneyimin nasıldı? Yazdıkların yöneticiler
+                    tarafından okunur ve aylık raporlara girer.
+                </flux:text>
+            </div>
+
+            <flux:select wire:model="rating" label="Puan">
+                <flux:select.option value="5">5 — Çok iyi</flux:select.option>
+                <flux:select.option value="4">4 — İyi</flux:select.option>
+                <flux:select.option value="3">3 — Orta</flux:select.option>
+                <flux:select.option value="2">2 — Kötü</flux:select.option>
+                <flux:select.option value="1">1 — Çok kötü</flux:select.option>
+            </flux:select>
+
+            <flux:textarea wire:model="comment" label="Yorumun (isteğe bağlı)" rows="4"
+                placeholder="Eklemek istediğin bir şey varsa yaz" />
+
+            <div>
+                <flux:checkbox wire:model="isAnonymous" label="Anonim gönder" />
+
+                <flux:text class="mt-2 text-sm">
+                    İşaretlersen değerlendirmen hiçbir şekilde seninle
+                    ilişkilendirilmez: ne adın ne randevu bilgin kaydedilir.
+                    Yöneticiler kimin yazdığını göremez.
+                </flux:text>
+            </div>
+
+            <div class="flex gap-2">
+                <flux:spacer />
+                <flux:modal.close>
+                    <flux:button variant="ghost">Vazgeç</flux:button>
+                </flux:modal.close>
+                <flux:button type="submit" variant="primary">Gönder</flux:button>
+            </div>
+        </form>
+    </flux:modal>
 </div>

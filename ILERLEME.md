@@ -342,6 +342,150 @@ belirli bir kişiye mail bombardımanı.
 > **Canlıya çıkarken:** `SESSION_SECURE_COOKIE=true`, `APP_DEBUG=false`,
 > `APP_ENV=production`. Sonuncusu şifre politikasını da sıkılaştırır.
 
+### 21 — 24.10.2026 · Dil birliği
+
+Auth ekranları İngilizceydi (starter kit'ten geliyordu), öğrencinin göreceği
+ilk sayfa oydu.
+
+- View'lara **hiç dokunulmadı**: metinler zaten `__()` ile sarılıydı,
+  `lang/tr.json` sözlüğü eklendi. Aynı dosyalar yarın başka bir dile de
+  çevrilebilir.
+- `lang/tr/validation.php`, `auth.php`, `passwords.php`, `pagination.php`:
+  "The email field is required" yerine "e-posta adresi zorunludur".
+- `validation.php` içindeki `attributes` dizisi alan adlarını Türkçeleştiriyor —
+  bu olmadan "student_no zorunludur" gibi mesajlar çıkardı.
+- **Bekçi testi:** view'lardaki her çeviri anahtarı ya sözlükte olmalı ya da
+  bilerek Türkçe yazılmış listesinde. Yeni bir ekran İngilizce metinle
+  eklenirse test düşer ve hangi dosyada olduğunu söyler.
+- 6 test. **Toplam paket: 179/179.**
+
+**Bekçi testinin kendi kör noktası:** ilk yazdığım desen `__('Don\'t have an
+account?')` gibi kaçırılmış kesme işareti içeren anahtarları hiç görmüyordu —
+ve tam da o metin çevrilmeden kalmıştı. Tarayıcıda sayfaya bakınca ortaya
+çıktı. Test ancak kendisine söylediğin şeyi kontrol eder.
+
+### 22 — 26.10.2026 · Duyurular ve ana sayfa
+
+- `/panel/duyurular`: duyuru ekle, düzenle, yayına al / yayından kaldır.
+  Yayından kaldırmak **silmez** — geçmiş duyuru kaydı kalır.
+- Yayın tarihleri boş bırakılabilir: başlangıç yoksa hemen yayınlanır,
+  bitiş yoksa elle kaldırılana kadar kalır. Yönetici her duyuruda tarih
+  girmek zorunda kalmasın diye.
+- Duyurular **iki yerde** görünüyor: ana sayfada ve **randevu ekranında**.
+  İkincisi bilinçli — duyuruların çoğu randevu kararını etkiler (kapanış,
+  turnuva, bakım), en çok işe yaradıkları an karar anı.
+- Ana sayfa starter kit'in boş gri kutularından gerçek bir ekrana dönüştü:
+  - *Öğrenci:* duyurular, yaklaşan randevu, profil eksikse uyarı
+  - *Yönetici:* bekleyen talep sayısı (tıklanabilir), bugünkü randevu
+    sayısı, kullanım dışı cihazlar
+- 16 test. **Toplam paket: 195/195.**
+
+**Ortam değişikliği — PHP 8.3 Windows tarafından engellendi.** Çalıştırmaya
+çalışınca "Uygulama Denetimi ilkesi bu dosyayı engelledi" hatası veriyor
+(Smart App Control). Yerelde geçici olarak **PHP 8.4** kullanılıyor.
+Canlıyı korumak için `composer.json`'a platform kilidi eklendi:
+
+```json
+"platform": { "php": "8.3.35" }
+```
+
+Böylece Composer bağımlılıkları hâlâ 8.3.35'e göre çözüyor; 8.4 gerektiren
+bir paket kurulamıyor. Kalıcı çözüm için ya Herd'den PHP 8.3 yeniden
+kurulmalı ya da Windows güvenlik ayarından izin verilmeli — ikisi de
+kullanıcının kararı.
+
+### 23 — 26.10.2026 · Fotoğraf galerisi ve güvenli yükleme
+
+- `/panel/galeri`: yükle, açıklama, sırala, gizle/yayınla, sil.
+  Silme hem kaydı hem **dosyayı** kaldırıyor.
+- `/galeri`: öğrencinin gördüğü galeri.
+
+**Güvenlik yaklaşımı — temel ilke:** yüklenen dosya *olduğu gibi saklanmaz*.
+GD ile okunup yeniden yazılır. Çıktı, PHP'nin kendi ürettiği bir JPEG'dir;
+içine gömülmüş her şey (PHP kodu, betik, EXIF verisi) elenir.
+
+Uzantı ve MIME kontrolü neden yetmez: ikisi de kandırılabilir. Bir dosya hem
+geçerli JPEG başlığı taşıyıp hem içinde PHP kodu barındırabilir. Yeniden
+kodlama bu ihtimali tamamen kaldırır. Testi var: içine `<?php` gömülmüş
+geçerli bir JPEG yükleniyor, çıktıda o kod bulunmuyor.
+
+Yan fayda: EXIF silindiği için fotoğrafların **konum bilgisi** de sızmıyor.
+
+Dosya adı kullanıcıdan alınmıyor; UUID üretiliyor. `../../.env` veya
+`x.php` gibi adların açtığı sınıf tamamen kapanıyor.
+
+**Testin yakaladığı iki üretim hatası:**
+
+1. **Bellek tükenmesi.** 4000×3000'lik sıradan bir telefon fotoğrafı GD'de
+   ~48 MB yer kaplıyor; bellek bitince PHP *ölümcül hata* veriyor — bu
+   yakalanabilir bir istisna değil, süreç ölüyor ve kullanıcı boş sayfa
+   görüyor. Artık işlemden **önce** ölçülüyor ve temiz bir mesajla
+   reddediliyor. Ölçüm toplam sınıra değil **kalan belleğe** bakıyor.
+2. **Önizleme çökmesi.** Kullanıcı yanlışlıkla PDF seçerse önizleme satırı
+   doğrulama bile çalışmadan istisna fırlatıyordu.
+
+- 12 test. **Toplam paket: 207/207.**
+
+> **Sunucu gereksinimi:** `memory_limit` en az **256M** olmalı. Daha düşükse
+> büyük fotoğraflar "çok büyük" diye reddedilir (çökmez, ama kullanılamaz).
+> Hostinger'da hPanel → PHP Configuration'dan kontrol edilecek.
+
+> **Dağıtımda:** `php artisan storage:link` çalıştırılmalı, yoksa
+> yüklenen fotoğraflar görünmez.
+
+### 24 — 26.10.2026 · Geri bildirim ve gerçek anonimlik
+
+- Öğrenci yalnızca **tamamlanmış** randevusunu değerlendirebiliyor; merkezi
+  gerçekten kullanmış biri yazsın diye. Her randevu için bir kez.
+- Puan 1-5 + isteğe bağlı yorum + **isteğe bağlı anonimlik**.
+- `/panel/geri-bildirimler`: moderasyon (onayla / gizle), onaylananların
+  ortalaması. Yeni gelen her geri bildirim önce bekliyor.
+
+**Anonimlik gerçek, kozmetik değil.** Anonim işaretlendiğinde `user_id` de
+`reservation_id` de saklanmıyor. Biri bile saklansaydı yönetici randevuya
+bakıp yazanı bulurdu ve "anonim" sözü yalan olurdu.
+
+Tek değerlendirme kuralını korumak için `reservations.feedback_given_at`
+damgası eklendi — **kim** yazdığını değil, **yazıldığını** tutuyor.
+
+**Testin yakaladığı sızıntı:** `ActivityLogger`'a `actor: null` geçmek
+"oturumdaki kullanıcıyı yaz" anlamına geliyordu. Yani anonim geri bildirim,
+log kaydındaki zaman damgası ve kullanıcı üzerinden bulunabilirdi. Üstelik
+IP ve tarayıcı bilgisi de yazılıyordu; ikisi de kimliğe götürür. Loglayıcıya
+`anonymous: true` seçeneği eklendi: kullanıcı, rol, IP ve tarayıcı bilgisinin
+hiçbiri yazılmıyor.
+
+- 14 test. **Toplam paket: 221/221.**
+
+### 25 — 26.10.2026 · Yedekleme
+
+- `backup:database` komutu: veritabanını döker, gzip'ler, diske yazar,
+  eski yedekleri temizler. Her gece **03:00**'te zamanlanmış.
+- `mysqldump` kullanılmadı: Hostinger gibi paylaşımlı sunucularda çoğu zaman
+  kabuk erişimi ve o araç yok. PHP ile dökmek daha yavaş ama her yerde çalışır.
+- Yedek **web'e kapalı** diske yazılıyor (`storage/app/private/backups`).
+  Dosya öğrenci adları, telefonlar ve randevu geçmişi içeriyor.
+- Hedef disk ayardan okunuyor (`BACKUP_DISK`): Google Drive veya S3'e geçmek
+  tek satırlık değişiklik, kod değişmiyor.
+- Rotasyon: son 14 yedek tutuluyor. Olmazsa disk yıllar içinde dolar ve
+  yedekleme **sessizce** durur — yani en çok ihtiyaç duyulan anda yedek olmaz.
+- Oturum, önbellek ve kuyruk tabloları yedeğe girmiyor (geçici veri).
+
+**Testin kaçırdığı, gerçek çalıştırmanın yakaladığı hata:** `Schema::getTables()`
+MySQL'de **sunucudaki bütün veritabanlarının** tablolarını döndürüyor.
+Geliştirme makinesinde 196 tablo geldi — otel, OKUD, Atsızın Bozkurtları
+projelerinin tabloları dâhil. Filtrelenmeseydi yedek, projeler arası veri
+karışması olurdu. Testler SQLite'ta çalıştığı için bunu göremedi; gerçek
+komutu MySQL'de çalıştırınca ortaya çıktı. Doğru sayı: 17 tablo.
+
+- 10 test. **Toplam paket: 231/231.**
+
+> **Bekleyen karar:** yedeğin gideceği dış hedef. Yerel yedek, sunucunun
+> kendisi bozulduğunda işe yaramaz.
+
+> **Not:** Fotoğraflar bu yedeğe dâhil değil (sadece veritabanı).
+> Hostinger'ın kendi dosya yedeği onları kapsıyor; kontrol edilecek.
+
 ---
 
 ## Kapsam

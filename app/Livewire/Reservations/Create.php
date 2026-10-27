@@ -4,6 +4,7 @@ namespace App\Livewire\Reservations;
 
 use App\Enums\DeviceType;
 use App\Exceptions\ReservationException;
+use App\Models\Announcement;
 use App\Models\Setting;
 use App\Services\AvailabilityService;
 use App\Services\ReservationService;
@@ -289,6 +290,9 @@ class Create extends Component
         $type = DeviceType::from($this->deviceType);
 
         return view('livewire.reservations.create', [
+            // Duyurularin cogu randevu kararini etkiler (kapanis, turnuva,
+            // bakim). Ana sayfaya gommek yerine karar aninda gosteriliyor.
+            'announcements' => Announcement::active()->latest()->get(),
             'tiles' => $this->buildTiles(),
             'requiredDevices' => $availability->requiredDeviceCount($type, $this->personCount),
             'canGoBack' => CarbonImmutable::parse($this->date)->greaterThan(CarbonImmutable::now()->startOfDay()),

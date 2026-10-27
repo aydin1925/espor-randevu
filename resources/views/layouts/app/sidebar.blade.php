@@ -23,6 +23,10 @@
                     <flux:sidebar.item icon="list-bullet" :href="route('reservations.index')" :current="request()->routeIs('reservations.index')" wire:navigate>
                         {{ __('Randevularım') }}
                     </flux:sidebar.item>
+
+                    <flux:sidebar.item icon="photo" :href="route('gallery')" :current="request()->routeIs('gallery')" wire:navigate>
+                        {{ __('Galeri') }}
+                    </flux:sidebar.item>
                 </flux:sidebar.group>
 
                 @if (auth()->user()->isStaff())
@@ -37,6 +41,18 @@
 
                         <flux:sidebar.item icon="calendar" :href="route('panel.calendar.index')" :current="request()->routeIs('panel.calendar.*')" wire:navigate>
                             {{ __('Takvim') }}
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="megaphone" :href="route('panel.announcements.index')" :current="request()->routeIs('panel.announcements.*')" wire:navigate>
+                            {{ __('Duyurular') }}
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="photo" :href="route('panel.photos.index')" :current="request()->routeIs('panel.photos.*')" wire:navigate>
+                            {{ __('Galeri yönetimi') }}
+                        </flux:sidebar.item>
+
+                        <flux:sidebar.item icon="star" :href="route('panel.feedbacks.index')" :current="request()->routeIs('panel.feedbacks.*')" wire:navigate>
+                            {{ __('Geri bildirimler') }}
                         </flux:sidebar.item>
                     </flux:sidebar.group>
                 @endif

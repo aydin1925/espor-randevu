@@ -49,6 +49,31 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Yedekleme
+    |--------------------------------------------------------------------------
+    |
+    | disk: yedeklerin yazilacagi Laravel diski. Varsayilan 'local' yani
+    |       storage/app - web'e KAPALI. Yedek dosyasi ogrenci adlari,
+    |       telefonlar ve randevu gecmisi icerir; halka acik bir klasore
+    |       asla yazilmamali.
+    |
+    |       Hedef disi bir yere (Google Drive, S3, ikinci hosting) gecmek
+    |       icin burada disk adini degistirmek yeterli - kodun hicbir yeri
+    |       degismez. Sunucunun kendisi bozulursa yerel yedek de gider,
+    |       o yuzden canliya ciktiktan sonra dis bir hedef secilmeli.
+    |
+    | keep: kac yedek saklanacak. Rotasyon olmazsa disk yillar icinde
+    |       dolar ve yedekleme SESSIZCE durur.
+    |
+    */
+
+    'backup' => [
+        'disk' => env('BACKUP_DISK', 'local'),
+        'keep' => (int) env('BACKUP_KEEP', 14),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
     | Telegram bildirimi
     |--------------------------------------------------------------------------
     |
