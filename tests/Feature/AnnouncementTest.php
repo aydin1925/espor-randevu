@@ -188,12 +188,18 @@ class AnnouncementTest extends TestCase
             ->assertSee('Onay bekleyen');
     }
 
+    /**
+     * Randevusu olmayan ogrenci bos bir ekranla karsilasmamali; ana sayfa
+     * onu randevu almaya yonlendirmeli. Asagidaki metin o yonlendirmenin
+     * tasiyicisi: metin degisirse bu test de bilerek degisir.
+     */
     public function test_ogrenci_ana_sayfada_randevu_yonlendirmesi_gorur(): void
     {
         $this->actingAs($this->student)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('Yaklaşan randevun yok');
+            ->assertSee('Merkez 24 saat açık')
+            ->assertSee('Randevu al');
     }
 
     public function test_profili_eksik_ogrenci_ana_sayfada_uyarilir(): void
@@ -207,6 +213,7 @@ class AnnouncementTest extends TestCase
         $this->actingAs($eksik)
             ->get('/dashboard')
             ->assertOk()
-            ->assertSee('profilini tamamlaman gerekiyor');
+            ->assertSee('Önce profilini tamamla')
+            ->assertSee(route('profile.complete'));
     }
 }

@@ -144,6 +144,8 @@ class ReservationScreenTest extends TestCase
             ->set('people.0.first_name', 'Mehmet')
             ->set('people.0.last_name', 'Yilmaz')
             ->set('people.0.department', 'Bilgisayar Muh.')
+            ->set('people.0.phone', '05550001122')
+            ->set('rulesAccepted', true)
             ->call('submit')
             ->assertHasNoErrors()
             ->assertSee('Talebin alındı');
@@ -162,10 +164,97 @@ class ReservationScreenTest extends TestCase
             ->test(Create::class)
             ->set('personCount', 2)
             ->call('selectHour', $this->today, 20)
+            ->set('rulesAccepted', true)
             ->call('submit')
-            ->assertHasErrors(['people.0.first_name', 'people.0.last_name']);
+            ->assertHasErrors(['people.0.first_name', 'people.0.last_name', 'people.0.phone']);
 
         $this->assertSame(0, Reservation::count());
+    }
+
+    /**
+     * Kural onayi ekranda dugmeyi kapatiyor ama dugme bir kolayliktir.
+     * Livewire metodu tarayicidan dogrudan cagrilabildigi icin sunucu
+     * tarafinin da reddetmesi gerekir; bu test onu tutuyor.
+     */
+    public function test_kurallar_onaylanmadan_gonderilemez(): void
+    {
+        Livewire::actingAs($this->student)
+            ->test(Create::class)
+            ->call('selectHour', $this->today, 20)
+            ->call('submit')
+            ->assertSee('kullanım kurallarını onayla');
+
+        $this->assertSame(0, Reservation::count());
+    }
+
+    /** Onay HANGI metne verildi? Kural degisirse eskisi gecerli sayilmamali. */
+    public function test_onaylanan_kural_surumu_randevuya_yazilir(): void
+    {
+        config()->set('espor.rules_version', '3.7');
+
+        Livewire::actingAs($this->student)
+            ->test(Create::class)
+            ->call('selectHour', $this->today, 20)
+            ->set('rulesAccepted', true)
+            ->call('submit')
+            ->assertHasNoErrors();
+
+        $this->assertSame('3.7', Reservation::first()->rules_version);
+    }
+
+    /** Gun seridi disindaki tarihler kabul edilmemeli. */
+    public function test_serit_disindaki_gun_secilemez(): void
+    {
+        $uzak = CarbonImmutable::now()->addDays(30)->toDateString();
+        $dun = CarbonImmutable::now()->subDay()->toDateString();
+
+        Livewire::actingAs($this->student)
+            ->test(Create::class)
+            ->call('selectDay', $uzak)
+            ->assertSet('date', $this->today)
+            ->call('selectDay', $dun)
+            ->assertSet('date', $this->today);
+    }
+
+    /**
+     * Gun seridi 7 gunu birden gosteriyor. Doluluk hesabi gun basina
+     * sorgu atmaya baslarsa ekran her tiklamada yavaslar; bu test o
+     * gerilemeyi yakalar.
+     *
+     * Belirli bir SAYI beklemiyor, sayinin GUN SAYISINDAN BAGIMSIZ
+     * olmasini bekliyor. Onceden "4" yaziliydi; sisteme sabit maliyetli
+     * yeni bir kaynak (ana salter) eklenince kirilan sey testin kendi
+     * sihirli sayisiydi, olcmek istedigi davranis degil.
+     */
+    public function test_gun_seridi_sabit_sayida_sorgu_atar(): void
+    {
+        $sorgular = 0;
+        \Illuminate\Support\Facades\DB::listen(function () use (&$sorgular): void {
+            $sorgular++;
+        });
+
+        // Her olcum KENDI servisiyle: servis sorgu sonuclarini kendi
+        // icinde onbellege aliyor, ayni ornekle ikinci olcum sifir cikardi.
+        $olc = function (int $gunSayisi) use (&$sorgular): int {
+            $sorgular = 0;
+
+            (new \App\Services\AvailabilityService)->dayLoad(
+                collect(range(0, $gunSayisi - 1))
+                    ->map(fn (int $i): string => CarbonImmutable::now()->addDays($i)->toDateString())
+                    ->all(),
+                \App\Enums\DeviceType::Pc,
+            );
+
+            return $sorgular;
+        };
+
+        $birGun = $olc(1);
+        $yediGun = $olc(7);
+
+        $this->assertSame($birGun, $yediGun, 'dayLoad gun basina sorgu atmamali');
+
+        // Ust sinir: "esit ama ikisi de 50" durumunu da yakalamak icin.
+        $this->assertLessThanOrEqual(8, $yediGun, 'dayLoad sorgu sayisi beklenenden yuksek');
     }
 
     public function test_saat_secilmeden_gonderilemez(): void

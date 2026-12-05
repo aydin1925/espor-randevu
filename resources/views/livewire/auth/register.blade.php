@@ -1,13 +1,24 @@
 <x-layouts::auth :title="__('Register')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Create an account')" :description="__('Enter your details below to create your account')" />
+    @php
+        $domains = config('espor.allowed_email_domains');
+    @endphp
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    {{-- Aciklama satiri alan adi kisitini soyluyor. Onceden bu kural
+         yalnizca e-posta alaninin placeholder'inda gizliydi; ogrenci
+         kisisel adresiyle deneyip hata aliyordu. --}}
+    <x-auth-header
+        :title="__('Create an account')"
+        :description="$domains
+            ? 'Yalnızca @'.$domains[0].' uzantılı üniversite adresiyle kayıt olunabilir.'
+            : __('Enter your details below to create your account')"
+    />
 
-        <form method="POST" action="{{ route('register.store') }}" class="flex flex-col gap-6">
-            @csrf
-            <!-- Name -->
+    <x-auth-session-status :status="session('status')" />
+
+    <form method="POST" action="{{ route('register.store') }}" class="grid gap-5">
+        @csrf
+
+        <div class="au__fields">
             <flux:input
                 name="name"
                 :label="__('Name')"
@@ -19,74 +30,75 @@
                 :placeholder="__('Full name')"
             />
 
-            <!-- Email Address -->
             <flux:input
                 name="email"
-                :label="__('E-posta adresi')"
+                :label="__('Email address')"
                 :value="old('email')"
                 type="email"
                 required
                 autocomplete="email"
                 {{-- Bilesen niteliginde {{ }} calismaz, deger olarak gecirilir;
                      bu yuzden ":" ile baglaniyor. --}}
-                :placeholder="config('espor.allowed_email_domains')
-                    ? 'ad.soyad@'.config('espor.allowed_email_domains')[0]
-                    : 'ornek@eposta.com'"
+                :placeholder="$domains ? 'ad.soyad@'.$domains[0] : 'ornek@eposta.com'"
             />
 
-            <!-- Password -->
             <flux:input
                 name="password"
                 :label="__('Password')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Password')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
 
-            <!-- Confirm Password -->
             <flux:input
                 name="password_confirmation"
                 :label="__('Confirm password')"
                 type="password"
                 required
                 autocomplete="new-password"
-                :placeholder="__('Confirm password')"
                 passwordrules="{{ \Illuminate\Validation\Rules\Password::defaults()->toPasswordRulesString() }}"
                 viewable
             />
+        </div>
 
-            <!-- KVKK acik riza -->
-            <div>
-                <flux:checkbox
+        {{-- KVKK acik rizasi: randevu ekranindaki kural onayiyla ayni
+             kutu (.rule). Ayni anlamdaki iki onay ayni bicimde olmali.
+
+             Baglanti etiketin DISINDA: <label for> icindeki bir
+             baglantiya tiklamak hem sayfayi aciyor hem kutuyu
+             isaretliyordu. --}}
+        <div>
+            <div class="rule">
+                <input
+                    type="checkbox"
+                    class="rule__box"
+                    id="kvkk"
                     name="kvkk"
                     value="1"
-                    :checked="(bool) old('kvkk')"
-                />
-                <span class="ms-2 text-sm">
-                    <flux:link href="{{ route('kvkk') }}" target="_blank">Aydınlatma metnini</flux:link>
-                    okudum, kişisel verilerimin işlenmesine onay veriyorum.
+                    @checked(old('kvkk'))
+                >
+                <span class="rule__t">
+                    <label for="kvkk">Kişisel verilerimin işlenmesine onay veriyorum.</label>
+                    <a href="{{ route('kvkk') }}" target="_blank">Aydınlatma metnini oku</a>
                 </span>
-
-                @error('kvkk')
-                    <div class="mt-1 text-sm text-red-600 dark:text-red-400">{{ $message }}</div>
-                @enderror
             </div>
 
-            <div class="flex items-center justify-end">
-                <flux:button type="submit" variant="primary" class="w-full" data-test="register-user-button">
-                    {{ __('Create account') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <x-google-button />
-
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Already have an account?') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('Log in') }}</flux:link>
+            @error('kvkk')
+                <p class="au__err">{{ $message }}</p>
+            @enderror
         </div>
-    </div>
+
+        <button type="submit" class="go" data-test="register-user-button">
+            {{ __('Create account') }}
+        </button>
+    </form>
+
+    <x-google-button />
+
+    <p class="au__foot">
+        {{ __('Already have an account?') }}
+        <a href="{{ route('login') }}" wire:navigate>{{ __('Log in') }}</a>
+    </p>
 </x-layouts::auth>

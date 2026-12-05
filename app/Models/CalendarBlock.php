@@ -60,4 +60,17 @@ class CalendarBlock extends Model
         return $query->whereDate('starts_on', '<=', $date)
             ->whereDate('ends_on', '>=', $date);
     }
+
+    /**
+     * Bir tarih araligina degen tum kapanislar.
+     *
+     * Gun seridi 7 gunun doluluğunu birden soruyor. Her gun icin ayri
+     * sorgu atmak yerine araligi tek sorguda cekip bellekte gunlere
+     * dagitiyoruz.
+     */
+    public function scopeCoveringRange(Builder $query, string $from, string $to): Builder
+    {
+        return $query->whereDate('starts_on', '<=', $to)
+            ->whereDate('ends_on', '>=', $from);
+    }
 }

@@ -66,5 +66,10 @@
         </div>
 
         <flux:button :href="url()->previous()" variant="ghost" class="self-start">Geri dön</flux:button>
+
+        {{-- Aydinlatma metninin altinda iletisim bilgisi olmasi KVKK'nin
+             kendi geregi: metni okuyan kisi haklarini kime karsi
+             kullanacagini bilmeli. Degerler panelden giriliyor. --}}
+        <x-contact-footer />
     </div>
 </x-layouts::auth>

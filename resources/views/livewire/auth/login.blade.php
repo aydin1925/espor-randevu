@@ -1,16 +1,16 @@
 <x-layouts::auth :title="__('Log in')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Log in to your account')" :description="__('Enter your email and password below to log in')" />
+    {{-- Baslik tek basina yeterli: alanlarin etiketleri zaten ne
+         istendigini soyluyor, pano da ne oldugumuzu. --}}
+    <x-auth-header :title="__('Log in to your account')" />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-        <x-passkey-verify />
+    <x-passkey-verify />
 
-        <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-6">
-            @csrf
+    <form method="POST" action="{{ route('login.store') }}" class="grid gap-5">
+        @csrf
 
-            <!-- Email Address -->
+        <div class="au__fields">
             <flux:input
                 name="email"
                 :label="__('Email address')"
@@ -19,10 +19,11 @@
                 required
                 autofocus
                 autocomplete="email"
-                placeholder="email@example.com"
+                :placeholder="config('espor.allowed_email_domains')
+                    ? 'ad.soyad@'.config('espor.allowed_email_domains')[0]
+                    : 'ornek@eposta.com'"
             />
 
-            <!-- Password -->
             <div class="relative">
                 <flux:input
                     name="password"
@@ -30,32 +31,28 @@
                     type="password"
                     required
                     autocomplete="current-password"
-                    :placeholder="__('Password')"
                     viewable
                 />
 
                 @if (Route::has('password.request'))
-                    <flux:link class="absolute top-0 text-sm end-0" :href="route('password.request')" wire:navigate>
+                    <a href="{{ route('password.request') }}" class="au__mini" wire:navigate>
                         {{ __('Forgot your password?') }}
-                    </flux:link>
+                    </a>
                 @endif
             </div>
 
-            <!-- Remember Me -->
             <flux:checkbox name="remember" :label="__('Remember me')" :checked="old('remember')" />
-
-            <div class="flex items-center justify-end">
-                <flux:button variant="primary" type="submit" class="w-full" data-test="login-button">
-                    {{ __('Log in') }}
-                </flux:button>
-            </div>
-        </form>
-
-        <x-google-button />
-
-        <div class="space-x-1 text-sm text-center rtl:space-x-reverse text-zinc-600 dark:text-zinc-400">
-            <span>{{ __('Don\'t have an account?') }}</span>
-            <flux:link :href="route('register')" wire:navigate>{{ __('Sign up') }}</flux:link>
         </div>
-    </div>
+
+        <button type="submit" class="go" data-test="login-button">
+            {{ __('Log in') }}
+        </button>
+    </form>
+
+    <x-google-button />
+
+    <p class="au__foot">
+        {{ __('Don\'t have an account?') }}
+        <a href="{{ route('register') }}" wire:navigate>{{ __('Sign up') }}</a>
+    </p>
 </x-layouts::auth>

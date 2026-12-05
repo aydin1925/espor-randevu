@@ -1,21 +1,27 @@
 @props(['announcements'])
 
+{{--
+    Duyuru listesi. Hem ana sayfada hem randevu ekraninda kullaniliyor,
+    ikisi de .esp kapsaminin icinde — stiller oradan geliyor.
+
+    Eskiden her duyuru kehribar bir uyari kutusuydu. Uc sorun vardi:
+    paletle catisiyordu, uc duyuru yan yana gelince sayfa alarm paneline
+    donuyordu ve "bilgi" ile "uyari" ayrimi kayboluyordu. Simdi tek bir
+    panel; duyurular onun icinde satir.
+--}}
 @if ($announcements->isNotEmpty())
-    <div class="flex flex-col gap-3">
+    <div class="panel">
+        <div class="panel__head">
+            <h2 class="panel__title">Duyurular</h2>
+            <span class="panel__note">{{ $announcements->count() }} aktif</span>
+        </div>
+
         @foreach ($announcements as $announcement)
-            <div class="rounded-xl border-l-4 border-amber-500 bg-amber-50 p-4 dark:bg-amber-950/30">
-                <div class="flex items-start gap-3">
-                    <flux:icon name="megaphone" class="mt-0.5 size-5 shrink-0 text-amber-600 dark:text-amber-400" />
-
-                    <div>
-                        <div class="font-medium text-amber-900 dark:text-amber-100">
-                            {{ $announcement->title }}
-                        </div>
-
-                        <p class="mt-1 text-sm whitespace-pre-line text-amber-800 dark:text-amber-200">
-                            {{ $announcement->body }}
-                        </p>
-                    </div>
+            <div class="ann">
+                <span class="ann__dot"></span>
+                <div>
+                    <div class="ann__t">{{ $announcement->title }}</div>
+                    <p class="ann__b">{{ $announcement->body }}</p>
                 </div>
             </div>
         @endforeach

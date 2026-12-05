@@ -1,11 +1,27 @@
-<div class="mx-auto flex w-full max-w-xl flex-col gap-6">
+@php
+    // Kac alan dolu: dugmenin yanindaki durum satirini besliyor.
+    // Bileşende degil burada, cunku bu bir GORUNUM sorusu - kaydin
+    // gecerliligine save() icindeki dogrulama karar veriyor.
+    $required = [
+        'name' => $name,
+        'studentNo' => $studentNo,
+        'phone' => $phone,
+        'faculty' => $faculty,
+        'department' => $department,
+    ];
+
+    $filled = count(array_filter($required, fn ($value) => trim((string) $value) !== ''));
+    $total = count($required);
+@endphp
+
+<div class="esp flex flex-col gap-6">
 
     <div>
-        <flux:heading size="xl">Profilini tamamla</flux:heading>
-        <flux:text class="mt-1">
-            Randevu alabilmek için bu bilgilere ihtiyacımız var. Merkezde bir aksaklık
+        <h1 class="font-display text-3xl font-bold text-navy-900 dark:text-white">Profilini tamamla</h1>
+        <p class="mt-1 max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
+            Randevu alabilmek için bu bilgilere ihtiyacımız var: merkezde bir aksaklık
             olduğunda sana ulaşabilmek ve kullanım raporlarını çıkarabilmek için.
-        </flux:text>
+        </p>
     </div>
 
     @if (session('status'))
@@ -20,44 +36,60 @@
         </flux:callout>
     @endif
 
-    <form wire:submit="save" class="flex flex-col gap-5 rounded-xl border border-zinc-200 p-5 dark:border-zinc-700">
-
-        <flux:input wire:model="name" label="Ad soyad" />
-
-        <div class="grid gap-5 sm:grid-cols-2">
-            <flux:input wire:model="studentNo" label="Öğrenci numarası" />
-            <flux:input wire:model="phone" label="Telefon" type="tel" placeholder="05XX XXX XX XX" />
+    <form wire:submit="save" class="panel max-w-2xl">
+        <div class="panel__head">
+            <h2 class="panel__title">Öğrenci bilgileri</h2>
+            <span class="panel__note">Yalnızca merkez yöneticileri görür</span>
         </div>
 
-        <flux:select wire:model="faculty" label="Fakülte / yüksekokul">
-            <flux:select.option value="">Seç...</flux:select.option>
+        <div class="fieldrow fieldrow--two">
+            <div class="fieldrow__wide">
+                <flux:input wire:model="name" label="Ad soyad" autocomplete="name" />
+            </div>
 
-            @foreach ($facultyGroups as $groupName => $faculties)
-                <optgroup label="{{ $groupName }}">
-                    @foreach ($faculties as $facultyName)
-                        <flux:select.option value="{{ $facultyName }}">{{ $facultyName }}</flux:select.option>
+            <flux:input wire:model="studentNo" label="Öğrenci numarası" inputmode="numeric" />
+
+            <flux:input wire:model="phone" label="Telefon" type="tel" placeholder="05XX XXX XX XX" />
+
+            <div class="fieldrow__wide">
+                <flux:select wire:model="faculty" label="Fakülte / yüksekokul">
+                    <flux:select.option value="">Seç...</flux:select.option>
+
+                    @foreach ($facultyGroups as $groupName => $faculties)
+                        <optgroup label="{{ $groupName }}">
+                            @foreach ($faculties as $facultyName)
+                                <flux:select.option value="{{ $facultyName }}">{{ $facultyName }}</flux:select.option>
+                            @endforeach
+                        </optgroup>
                     @endforeach
-                </optgroup>
-            @endforeach
-        </flux:select>
+                </flux:select>
+            </div>
 
-        <flux:input wire:model="department" label="Bölüm" placeholder="Bilgisayar Mühendisliği" />
+            <div class="fieldrow__wide">
+                <flux:input wire:model="department" label="Bölüm" placeholder="Bilgisayar Mühendisliği" />
+            </div>
+        </div>
 
-        <div class="flex items-center justify-between gap-3">
-            <flux:text class="text-sm">
+        {{-- Durum satiri dugmenin yaninda: "daha ne kaldi" sorusunun
+             cevabi, basmadan once gorulebilecek yerde. --}}
+        <div class="panel__foot">
+            <span class="panel__state">
                 @if ($isComplete)
-                    Profilin tamam.
+                    Profilin tamam. Bilgilerini buradan güncelleyebilirsin.
                 @else
-                    Tüm alanlar zorunlu.
+                    <b>{{ $filled }}/{{ $total }}</b> alan dolu — hepsi zorunlu.
                 @endif
-            </flux:text>
+            </span>
 
-            <flux:button type="submit" variant="primary">Kaydet</flux:button>
+            <button type="submit" class="go" wire:loading.attr="disabled">
+                <span wire:loading.remove wire:target="save">Kaydet</span>
+                <span wire:loading wire:target="save">Kaydediliyor…</span>
+            </button>
         </div>
     </form>
 
-    <flux:text class="text-sm">
+    <p class="max-w-xl text-sm text-zinc-600 dark:text-zinc-400">
         Bu bilgiler yalnızca merkezin yöneticileri tarafından görülür.
         Ayrıntılar için <flux:link :href="route('kvkk')" target="_blank">aydınlatma metni</flux:link>.
-    </flux:text>
+    </p>
 </div>

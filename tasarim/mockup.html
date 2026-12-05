@@ -1,0 +1,2257 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRÜ Espor Merkezi — Tasarım</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================================
+   HRÜ Espor Merkezi — tasarım mockup'ı
+   Bu dosya uygulamaya bagli degil. Tek dosya, tek calisma.
+   Responsive'i CONTAINER QUERY ile kuruyoruz: kirilma noktalari
+   tarayici genisligine degil, sahne genisligine bakiyor. Boylece
+   ustteki genislik secicisiyle gercek davranisi gorebiliyorsun.
+   =========================================================== */
+
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  /* Kagit */
+  --paper:#F4F6FB;
+  --surface:#FFFFFF;
+  --line:#E3E8F3;
+  --line-2:#CBD6EA;
+
+  /* Mürekkep */
+  --ink:#0E1422;
+  --ink-2:#55607A;
+  --ink-3:#8D97AC;
+
+  /* Lacivert */
+  --navy-950:#06102A;
+  --navy-900:#0B1B3A;
+  --navy-800:#112450;
+  --navy-700:#16305C;
+  --navy-600:#1E4080;
+  --navy-400:#5C7AAE;
+  --navy-100:#E3E9F4;
+  --navy-50:#F4F7FC;
+
+  /* Gold */
+  --gold:#D4AF37;
+  --gold-hi:#F3D264;
+  --gold-deep:#A8821F;
+
+  /* Durum */
+  --ok:#0C7150;
+  --warn:#8A6208;
+  --full:#A81F16;
+
+  --r-s:10px;
+  --r-m:14px;
+  --r-l:20px;
+  --r-xl:26px;
+
+  --shadow-sm:0 1px 2px rgba(11,27,58,.06), 0 1px 1px rgba(11,27,58,.04);
+  --shadow-md:0 10px 30px -12px rgba(11,27,58,.22);
+  --shadow-console:0 24px 60px -24px rgba(11,27,58,.55);
+
+  --font-body:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+  --font-display:'Archivo',var(--font-body);
+}
+
+html,body{margin:0;padding:0}
+body{
+  background:#1A2238;
+  font-family:var(--font-body);
+  color:var(--ink);
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit}
+
+/* ====================== MOCKUP CHROME ======================
+   Bu seride olan hicbir sey tasarimin parcasi degil; yalnizca
+   ekranlari ve genisligi degistirmeye yariyor. */
+.mock{
+  position:sticky; top:0; z-index:50;
+  background:var(--navy-950);
+  border-bottom:1px solid rgba(255,255,255,.08);
+  padding:14px 20px;
+  display:flex; flex-wrap:wrap; gap:18px 26px; align-items:center;
+}
+.mock__brand{
+  font-family:var(--font-display); font-weight:700; font-size:13px;
+  letter-spacing:.14em; text-transform:uppercase; color:var(--gold);
+  margin-right:auto;
+}
+.mock__group{display:flex; align-items:center; gap:10px}
+.mock__label{font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:#7D89A6}
+.seg{display:flex; background:rgba(255,255,255,.07); border-radius:999px; padding:3px}
+.seg button{
+  border:0; background:transparent; color:#B9C3D9;
+  padding:6px 13px; border-radius:999px; font-size:13px; font-weight:500;
+  transition:background .15s, color .15s;
+}
+.seg button[aria-pressed="true"]{background:var(--gold); color:var(--navy-950); font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--gold-hi); outline-offset:2px}
+.mock__pick{
+  font:inherit;font-size:13px;font-weight:600;color:var(--navy-950);
+  background:var(--gold);border:0;border-radius:999px;padding:7px 14px;cursor:pointer;
+}
+.mock__pick:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+.mock__pick optgroup{background:#fff;color:#555;font-style:normal}
+.mock__pick option{background:#fff;color:#111;font-weight:500}
+
+.stagewrap{padding:28px 16px 60px; display:flex; justify-content:center}
+.stage{
+  width:min(var(--stage-w,1240px),100%);
+  background:var(--paper);
+  border-radius:var(--r-xl);
+  overflow:hidden;
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.6);
+  transition:width .25s ease;
+}
+
+/* ====================== UYGULAMA KABUĞU ====================== */
+.app{
+  container-type:inline-size;
+  container-name:app;
+  display:block;
+  min-height:720px;
+  background:var(--paper);
+  color:var(--ink);
+}
+.shell{display:flex; min-height:720px}
+
+/* Kenar çubuğu — yalnızca geniş sahnede */
+.rail{display:none}
+@container app (min-width:860px){
+  .rail{
+    display:flex; flex-direction:column; gap:4px;
+    width:244px; flex:0 0 244px;
+    padding:22px 16px;
+    background:var(--surface);
+    border-right:1px solid var(--line);
+  }
+}
+.brand{display:flex; align-items:center; gap:11px; padding:4px 8px 22px}
+.brand__mark{
+  width:36px;height:36px;border-radius:11px;background:var(--navy-900);
+  display:grid;place-items:center;color:#fff;flex:0 0 36px;
+}
+.brand__name{font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.01em;line-height:1.15}
+.brand__sub{font-size:11px;color:var(--ink-3);letter-spacing:.04em}
+
+.rail__head{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);padding:14px 10px 6px}
+.navitem{
+  display:flex;align-items:center;gap:11px;
+  padding:10px 11px;border-radius:var(--r-s);
+  font-size:14px;font-weight:500;color:var(--ink-2);
+  border:0;background:transparent;width:100%;text-align:left;
+  transition:background .14s,color .14s;
+}
+.navitem:hover{background:var(--navy-50);color:var(--ink)}
+.navitem[aria-current="page"]{background:var(--navy-900);color:#fff}
+.navitem[aria-current="page"] svg{color:var(--gold)}
+.navitem svg{width:18px;height:18px;flex:0 0 18px}
+.rail__foot{margin-top:auto;padding-top:18px;border-top:1px solid var(--line)}
+
+/* Dar sahnede üst çubuk + alt sekmeler */
+.topbar{
+  display:flex;align-items:center;gap:12px;
+  padding:14px 18px;background:var(--surface);
+  border-bottom:1px solid var(--line);
+  position:sticky;top:0;z-index:20;
+}
+.tabbar{
+  position:sticky;bottom:0;z-index:30;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  background:var(--surface);border-top:1px solid var(--line);
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+}
+.tabbar button{
+  border:0;background:transparent;display:grid;justify-items:center;gap:4px;
+  padding:7px 2px;border-radius:var(--r-s);font-size:10.5px;font-weight:500;color:var(--ink-3);
+}
+.tabbar button svg{width:21px;height:21px}
+.tabbar button[aria-current="page"]{color:var(--navy-900);font-weight:600}
+@container app (min-width:860px){
+  .topbar,.tabbar{display:none}
+}
+
+.main{flex:1;min-width:0;display:flex;flex-direction:column}
+.content{flex:1;padding:22px 18px 30px;min-width:0}
+@container app (min-width:640px){ .content{padding:30px 28px 40px} }
+@container app (min-width:1080px){ .content{padding:38px 44px 52px} }
+.inner{max-width:1000px;margin:0 auto}
+
+.avatar{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--navy-100);color:var(--navy-700);
+  display:grid;place-items:center;font-weight:600;font-size:12.5px;letter-spacing:.02em;
+  font-family:var(--font-display);
+}
+
+/* ====================== BAŞLIKLAR ====================== */
+.page-title{
+  font-family:var(--font-display);font-weight:800;
+  font-size:clamp(26px,5cqi,40px);line-height:1.02;letter-spacing:-.03em;
+  color:var(--navy-900);margin:0;
+}
+.page-sub{margin:9px 0 0;color:var(--ink-2);font-size:14.5px;max-width:52ch;line-height:1.55}
+.section-title{
+  font-family:var(--font-display);font-weight:700;font-size:15px;
+  letter-spacing:-.01em;color:var(--navy-900);margin:0 0 11px;
+}
+.hint{font-size:12.5px;color:var(--ink-3);line-height:1.5}
+
+.step{display:flex;flex-direction:column;gap:0;margin-top:30px}
+@container app (min-width:860px){ .step{margin-top:36px} }
+
+/* ============ KURULUM: CİHAZ + KİŞİ TEK PANELDE ============
+   Kisi sayisi artik ayri bir kutu degil. Cihaz secimiyle ayni
+   yuzeyin icinde, dikey bir cizgiyle ayrilmis bir alan: ucuncu
+   bir kart eklemeden ayni bilgiyi veriyor. */
+.setup{
+  display:grid;grid-template-columns:1fr;
+  border-radius:var(--r-l);
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-sm);
+  overflow:hidden;
+}
+@container app (min-width:780px){ .setup{grid-template-columns:1fr auto} }
+
+.devices{display:grid;gap:10px;grid-template-columns:1fr;padding:12px}
+@container app (min-width:420px){ .devices{grid-template-columns:1fr 1fr} }
+
+.device{
+  position:relative;overflow:hidden;
+  display:flex;align-items:center;gap:13px;
+  padding:13px 15px;border-radius:var(--r-m);
+  border:1px solid var(--line);background:var(--surface);
+  text-align:left;
+  transition:border-color .16s,background .16s,color .16s;
+}
+.device:hover{border-color:var(--navy-400);background:var(--navy-50)}
+.device__icon{
+  width:42px;height:42px;flex:0 0 42px;border-radius:12px;
+  background:var(--navy-50);color:var(--navy-700);display:grid;place-items:center;
+  transition:background .16s,color .16s;
+}
+.device__icon svg{width:22px;height:22px}
+.device__name{display:block;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.01em}
+.device__meta{display:block;font-size:12px;color:var(--ink-3);margin-top:2px}
+.device[aria-pressed="true"]{background:var(--navy-900);border-color:var(--navy-900);color:#fff}
+.device[aria-pressed="true"] .device__icon{background:rgba(255,255,255,.1);color:var(--gold)}
+.device[aria-pressed="true"] .device__meta{color:rgba(255,255,255,.62)}
+.device[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold)}
+.device:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+
+.people{
+  display:flex;flex-wrap:wrap;align-items:center;gap:9px 14px;
+  padding:13px 16px;border-top:1px solid var(--line);
+  background:linear-gradient(180deg,var(--navy-50),transparent 75%);
+}
+@container app (min-width:780px){
+  .people{
+    flex-direction:column;align-items:flex-start;justify-content:center;
+    border-top:0;border-left:1px solid var(--line);
+    min-width:210px;padding:16px 18px;
+    background:linear-gradient(90deg,var(--navy-50),transparent 85%);
+  }
+}
+.people__label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.people__need{font-size:12.5px;color:var(--ink-2);line-height:1.45}
+.people__need b{color:var(--navy-900);font-weight:600;font-family:var(--font-display)}
+
+.stepper{display:inline-flex;align-items:center;gap:3px}
+.stepper button{
+  width:32px;height:32px;border-radius:9px;
+  border:1px solid var(--line);background:var(--surface);
+  color:var(--navy-700);display:grid;place-items:center;
+  transition:background .14s,color .14s,border-color .14s;
+}
+.stepper button:hover:not(:disabled){background:var(--navy-900);border-color:var(--navy-900);color:#fff}
+.stepper button:disabled{opacity:.4;cursor:not-allowed}
+.stepper button:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+.stepper__val{
+  min-width:64px;text-align:center;
+  font-family:var(--font-display);font-weight:700;font-size:17px;font-variant-numeric:tabular-nums;
+  color:var(--navy-900);
+}
+
+/* ====================== ADIM 3 — KONSOL ====================== */
+.console{
+  border-radius:var(--r-l);
+  overflow:hidden;
+  background:var(--surface);
+  border:1px solid var(--line);
+  box-shadow:var(--shadow-md);
+}
+/* Koyu varyant: gold'un gercekten parladigi zemin */
+.app[data-variant="console"] .console{
+  background:linear-gradient(176deg,var(--navy-900),var(--navy-950));
+  border-color:var(--navy-800);
+  box-shadow:var(--shadow-console);
+}
+
+/* Gün şeridi — cerceve yok. Gunun kimligini rakamin agirligi ve
+   altindaki doluluk cubugu tasiyor; cubuk saat kutularindakiyle
+   ayni dili konusuyor. Genis sahnede 7 gun esneyip satiri
+   dolduruyor, dar sahnede kayiyor. */
+.days{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(56px,1fr);
+  gap:4px;overflow-x:auto;scroll-snap-type:x proximity;
+  padding:10px;border-bottom:1px solid var(--line);
+  scrollbar-width:none;
+}
+.days::-webkit-scrollbar{display:none}
+.app[data-variant="console"] .days{border-bottom-color:rgba(255,255,255,.09)}
+
+.day{
+  position:relative;scroll-snap-align:center;
+  display:grid;justify-items:center;align-content:center;gap:7px;
+  padding:11px 4px;border-radius:var(--r-m);
+  border:0;background:transparent;
+  transition:background .15s;
+}
+.day:hover{background:var(--navy-50)}
+.day__dow{
+  font-size:10px;letter-spacing:.11em;text-transform:uppercase;
+  color:var(--ink-3);font-weight:600;white-space:nowrap;line-height:1;
+}
+.day__dow--mark{color:var(--navy-700)}
+.day__num{
+  font-family:var(--font-display);font-weight:700;font-size:21px;line-height:.88;
+  letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--navy-900);
+}
+.day__bar{width:24px;height:3px;border-radius:999px;background:var(--ok)}
+.day__bar--tight{background:var(--warn)}
+.day__bar--full{background:var(--full)}
+.day[aria-pressed="true"]{background:var(--navy-900)}
+.day[aria-pressed="true"] .day__num{color:#fff}
+.day[aria-pressed="true"] .day__dow{color:rgba(255,255,255,.66)}
+.day:focus-visible{outline:2px solid var(--navy-600);outline-offset:1px}
+
+.app[data-variant="console"] .day:hover{background:rgba(255,255,255,.06)}
+.app[data-variant="console"] .day__num{color:#EEF2FA}
+.app[data-variant="console"] .day__dow{color:#8EA0C2}
+.app[data-variant="console"] .day__dow--mark{color:var(--gold)}
+.app[data-variant="console"] .day[aria-pressed="true"]{background:var(--gold)}
+.app[data-variant="console"] .day[aria-pressed="true"] .day__num{color:var(--navy-950)}
+.app[data-variant="console"] .day[aria-pressed="true"] .day__dow{color:rgba(6,16,42,.72)}
+
+/* Izgara başlığı */
+.console__head{
+  display:flex;flex-wrap:wrap;gap:10px 18px;align-items:baseline;
+  padding:16px 16px 0;
+}
+.console__title{
+  font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.01em;
+  color:var(--navy-900);margin:0;
+}
+.app[data-variant="console"] .console__title{color:#fff}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-left:auto;font-size:11.5px;color:var(--ink-3)}
+.app[data-variant="console"] .legend{color:#8EA0C2}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:block}
+
+/* Saat ızgarası */
+.slots{
+  display:grid;gap:8px;padding:14px 16px 18px;
+  grid-template-columns:repeat(3,minmax(0,1fr));
+}
+@container app (min-width:440px){ .slots{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@container app (min-width:700px){ .slots{grid-template-columns:repeat(6,minmax(0,1fr))} }
+@container app (min-width:1020px){ .slots{grid-template-columns:repeat(8,minmax(0,1fr))} }
+
+.slot{
+  position:relative;overflow:hidden;
+  display:grid;gap:7px;
+  padding:11px 9px 9px;border-radius:var(--r-m);
+  border:1px solid var(--line);background:var(--surface);
+  text-align:left;
+  transition:border-color .14s,background .14s,transform .14s,box-shadow .14s;
+}
+.slot:hover:not(:disabled){border-color:var(--navy-400);transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.slot:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.slot__time{
+  font-family:var(--font-display);font-weight:700;font-size:16px;
+  letter-spacing:-.025em;font-variant-numeric:tabular-nums;color:var(--navy-900);
+  line-height:1;
+}
+.slot__meter{height:4px;border-radius:999px;background:var(--navy-100);overflow:hidden}
+.slot__meter i{display:block;height:100%;border-radius:999px;background:var(--ok);transition:width .2s}
+.slot__meter--tight i{background:var(--warn)}
+.slot__meter--full i{background:var(--full)}
+.slot__count{font-size:11px;font-variant-numeric:tabular-nums;color:var(--ink-3);line-height:1}
+
+.slot:disabled{cursor:not-allowed;background:transparent;border-style:dashed;border-color:var(--line)}
+.slot:disabled .slot__time{color:var(--ink-3);opacity:.55}
+.slot:disabled .slot__count{opacity:.5}
+.slot:disabled .slot__meter{opacity:.4}
+
+.slot[aria-pressed="true"]{
+  background:var(--navy-900);border-color:var(--navy-900);
+  box-shadow:var(--shadow-md);
+}
+.slot[aria-pressed="true"] .slot__time{color:#fff}
+.slot[aria-pressed="true"] .slot__count{color:rgba(255,255,255,.65)}
+.slot[aria-pressed="true"] .slot__meter{background:rgba(255,255,255,.18)}
+.slot[aria-pressed="true"] .slot__meter i{background:var(--gold)}
+.slot[aria-pressed="true"]::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold)}
+.slot__edge{
+  position:absolute;right:9px;bottom:8px;
+  font-size:9px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;
+  color:var(--gold);
+}
+
+/* Koyu varyant: saatler */
+.app[data-variant="console"] .slot{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.09)}
+.app[data-variant="console"] .slot__time{color:#E9EEF8}
+.app[data-variant="console"] .slot__count{color:#8EA0C2}
+.app[data-variant="console"] .slot__meter{background:rgba(255,255,255,.12)}
+.app[data-variant="console"] .slot:hover:not(:disabled){border-color:rgba(255,255,255,.3);background:rgba(255,255,255,.085)}
+.app[data-variant="console"] .slot:disabled{background:transparent;border-color:rgba(255,255,255,.07)}
+.app[data-variant="console"] .slot:disabled .slot__time{color:#5A6A8C}
+.app[data-variant="console"] .slot[aria-pressed="true"]{background:var(--gold);border-color:var(--gold)}
+.app[data-variant="console"] .slot[aria-pressed="true"] .slot__time{color:var(--navy-950)}
+.app[data-variant="console"] .slot[aria-pressed="true"] .slot__count{color:rgba(6,16,42,.72)}
+.app[data-variant="console"] .slot[aria-pressed="true"] .slot__meter{background:rgba(6,16,42,.22)}
+.app[data-variant="console"] .slot[aria-pressed="true"] .slot__meter i{background:var(--navy-950)}
+.app[data-variant="console"] .slot[aria-pressed="true"]::after{background:var(--navy-950)}
+.app[data-variant="console"] .slot__edge{color:var(--navy-950)}
+
+.daybreak{
+  grid-column:1/-1;display:flex;align-items:center;gap:12px;
+  margin-top:6px;
+  font-family:var(--font-display);font-size:11.5px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--navy-700);
+}
+.daybreak::after{content:"";flex:1;height:1px;background:var(--line-2)}
+.app[data-variant="console"] .daybreak{color:#8EA0C2}
+.app[data-variant="console"] .daybreak::after{background:rgba(255,255,255,.14)}
+
+/* ====================== YANINDAKİLER ======================
+   Ilk kart "sen": bilgiler profilden geliyor, tekrar yazilmiyor.
+   Boylece "senin disindaki N kisi" cumlesini okumaya gerek
+   kalmiyor, listenin kendisi anlatiyor. */
+.section-head{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:11px}
+.section-head .section-title{margin:0}
+
+.group{display:grid;gap:8px}
+.person{
+  border:1px solid var(--line);border-radius:var(--r-m);
+  background:var(--surface);box-shadow:var(--shadow-sm);overflow:hidden;
+  transition:border-color .16s,box-shadow .16s;
+}
+.person--open{border-color:var(--navy-400);box-shadow:var(--shadow-md)}
+
+.person__head{
+  display:flex;align-items:center;gap:11px;
+  width:100%;padding:12px 14px;text-align:left;
+  border:0;background:transparent;transition:background .14s;
+}
+button.person__head:hover{background:var(--navy-50)}
+button.person__head:focus-visible{outline:2px solid var(--navy-600);outline-offset:-2px}
+.person--open > .person__head{background:var(--navy-50)}
+.person--self .person__head{background:var(--navy-50)}
+
+.person__no{
+  width:28px;height:28px;flex:0 0 28px;border-radius:9px;
+  background:var(--navy-900);color:#fff;display:grid;place-items:center;
+  font-family:var(--font-display);font-weight:700;font-size:13px;
+}
+.person--self .person__no{background:var(--gold);color:var(--navy-950)}
+.person__id{min-width:0;flex:1 1 auto}
+.person__name{
+  display:block;font-family:var(--font-display);font-weight:700;font-size:14.5px;
+  letter-spacing:-.01em;color:var(--navy-900);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.person__sub{
+  display:block;font-size:12px;color:var(--ink-3);margin-top:1px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+.person__flag{
+  flex:0 0 auto;
+  font-size:11.5px;font-weight:600;padding:4px 10px;border-radius:999px;
+  background:#FDF4E1;color:#8A6208;
+}
+.person__flag--ok{background:#E6F4EE;color:#0C7150}
+.person__flag--quiet{background:var(--navy-100);color:var(--navy-700)}
+.person__chev{flex:0 0 auto;color:var(--ink-3);transition:transform .22s ease,color .14s}
+.person--open .person__chev{transform:rotate(180deg);color:var(--navy-700)}
+
+/* Acilip kapanma: height:auto animasyonlanmadigi icin grid satirini
+   0fr'den 1fr'ye aciyoruz. display:none olsaydi gecis olmazdi. */
+.person__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}
+.person--open .person__panel{grid-template-rows:1fr}
+.person__panelin{overflow:hidden;min-height:0}
+
+.fields{
+  display:grid;gap:11px;grid-template-columns:1fr;
+  padding:13px 14px 15px;border-top:1px solid var(--line);
+}
+@container app (min-width:560px){ .fields{grid-template-columns:1fr 1fr} }
+
+.person__foot{grid-column:1/-1;display:flex;justify-content:flex-end;margin-top:2px}
+.btn-step{
+  border:1px solid var(--line);background:var(--surface);color:var(--navy-900);
+  padding:9px 17px;border-radius:var(--r-s);font-size:13px;font-weight:600;
+  transition:background .14s,border-color .14s,color .14s;
+}
+.btn-step:hover{background:var(--navy-900);border-color:var(--navy-900);color:#fff}
+.btn-step:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+@container app (max-width:559px){ .btn-step{width:100%} }
+.field{display:grid;gap:5px;min-width:0}
+.field--wide{grid-column:1/-1}
+.field label{font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.field input{
+  font:inherit;font-size:14px;color:var(--ink);width:100%;
+  padding:10px 12px;border-radius:var(--r-s);
+  border:1px solid var(--line);background:var(--surface);
+  transition:border-color .14s,box-shadow .14s;
+}
+.field input::placeholder{color:#AEB6C6}
+.field input:hover{border-color:var(--line-2)}
+.field input:focus{outline:none;border-color:var(--navy-600);box-shadow:0 0 0 3px rgba(30,64,128,.13)}
+
+/* ====================== KURAL ONAYI ======================
+   Saat secimi ile gonderim arasinda duruyor: onaylamadan
+   dugme acilmiyor, yani metin bir sus degil kapi. */
+.consent{
+  display:flex;gap:13px;align-items:flex-start;
+  margin-top:18px;padding:15px 17px;border-radius:var(--r-m);
+  background:var(--navy-50);border:1px solid var(--navy-100);
+  transition:background .16s,border-color .16s;
+}
+.consent--done{background:var(--surface);border-color:var(--line)}
+.consent__box{
+  appearance:none;-webkit-appearance:none;margin:1px 0 0;
+  width:22px;height:22px;flex:0 0 22px;border-radius:7px;
+  border:1.5px solid var(--line-2);background:var(--surface);
+  display:grid;place-items:center;cursor:pointer;
+  transition:background .14s,border-color .14s;
+}
+.consent__box:hover{border-color:var(--navy-400)}
+.consent__box:checked{background:var(--navy-900);border-color:var(--navy-900)}
+.consent__box:checked::after{
+  content:"";width:10px;height:5.5px;
+  border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;
+  transform:rotate(-45deg) translate(1px,-2px);
+}
+.consent__box:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.consent__text{font-size:13.5px;line-height:1.55;color:var(--ink-2);cursor:pointer;max-width:66ch}
+.consent__text b{display:block;color:var(--navy-900);font-weight:600;margin-bottom:3px}
+
+/* ====================== GÖNDERİM ======================
+   Cubuk artik koyu degil: sayfanin uzerinde duran acik bir serit,
+   icinde tek bir agir dugme. Lacivert dolgu + gold alt kenar,
+   secili saatlerle ayni isaret. */
+.submitbar{
+  position:sticky;bottom:12px;z-index:25;margin-top:14px;
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;
+  padding:12px 12px 12px 18px;border-radius:var(--r-m);
+  background:var(--surface);border:1px solid var(--line);
+  box-shadow:0 16px 36px -16px rgba(11,27,58,.42);
+}
+.submitbar__range{
+  font-family:var(--font-display);font-weight:700;font-size:18px;
+  letter-spacing:-.025em;font-variant-numeric:tabular-nums;line-height:1.15;
+  color:var(--navy-900);
+}
+.submitbar__meta{font-size:12.5px;color:var(--ink-3);margin-top:3px}
+.submitbar__meta--todo{color:var(--warn);font-weight:500}
+.submitbar__todo{font-size:13.5px;color:var(--ink-2);line-height:1.4}
+.submitbar__actions{display:flex;align-items:center;gap:6px;margin-left:auto}
+
+.btn-ghost{
+  border:0;background:transparent;color:var(--ink-2);
+  padding:10px 13px;border-radius:var(--r-s);font-size:13.5px;font-weight:500;
+  transition:background .14s,color .14s;
+}
+.btn-ghost:hover{background:var(--navy-50);color:var(--navy-900)}
+.btn-primary{
+  border:0;border-bottom:3px solid var(--gold);
+  background:var(--navy-900);color:#fff;
+  padding:13px 26px 11px;border-radius:var(--r-s);
+  font-family:var(--font-display);font-weight:700;font-size:14.5px;letter-spacing:-.01em;
+  transition:background .14s,border-color .14s;
+}
+.btn-primary:hover:not(:disabled){background:var(--navy-700);border-bottom-color:var(--gold-hi)}
+.btn-primary:disabled{
+  background:var(--navy-100);color:var(--ink-3);
+  border-bottom-color:var(--line-2);cursor:not-allowed;
+}
+.btn-primary:focus-visible,.btn-ghost:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+@container app (max-width:559px){
+  .submitbar{padding:12px}
+  .submitbar__actions{margin-left:0;width:100%}
+  .btn-primary{flex:1}
+}
+
+/* ====================== RANDEVULARIM ====================== */
+.filters{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:18px}
+.chip{
+  flex:0 0 auto;border:1px solid var(--line);background:var(--surface);
+  padding:7px 14px;border-radius:999px;font-size:13px;font-weight:500;color:var(--ink-2);
+  transition:background .14s,color .14s,border-color .14s;
+}
+.chip:hover{border-color:var(--line-2)}
+.chip[aria-pressed="true"]{background:var(--navy-900);border-color:var(--navy-900);color:#fff}
+.chip:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+
+.cards{display:grid;gap:12px}
+.rcard{
+  display:grid;gap:14px;align-items:center;
+  grid-template-columns:auto 1fr;
+  padding:14px;border-radius:var(--r-m);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  transition:transform .15s,box-shadow .15s,border-color .15s;
+}
+.rcard:hover{transform:translateY(-2px);box-shadow:var(--shadow-md);border-color:var(--line-2)}
+@container app (min-width:700px){
+  .rcard{grid-template-columns:auto 1fr auto}
+}
+.datechip{
+  width:62px;padding:9px 6px;border-radius:var(--r-s);
+  background:var(--navy-900);color:#fff;display:grid;justify-items:center;gap:1px;
+}
+.datechip__d{font-family:var(--font-display);font-weight:800;font-size:22px;line-height:1;font-variant-numeric:tabular-nums}
+.datechip__m{font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.65)}
+.rcard__body{min-width:0}
+.rcard__time{
+  font-family:var(--font-display);font-weight:700;font-size:17px;letter-spacing:-.02em;
+  font-variant-numeric:tabular-nums;color:var(--navy-900);
+}
+.rcard__meta{font-size:13px;color:var(--ink-2);margin-top:3px;display:flex;flex-wrap:wrap;gap:4px 14px}
+.rcard__meta span{display:inline-flex;align-items:center;gap:5px}
+.rcard__meta svg{width:14px;height:14px;color:var(--ink-3)}
+.rcard__side{display:flex;align-items:center;gap:10px;grid-column:1/-1}
+@container app (min-width:700px){ .rcard__side{grid-column:auto} }
+
+.status{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:5px 11px 5px 9px;border-radius:999px;
+  font-size:12px;font-weight:600;letter-spacing:.01em;
+}
+.status i{width:7px;height:7px;border-radius:50%;display:block}
+.status--pending{background:#FDF4E1;color:#8A6208}
+.status--pending i{background:#D1960E}
+.status--ok{background:#E6F4EE;color:#0C7150}
+.status--ok i{background:#15996C}
+.status--no{background:#FBEAE8;color:#A81F16}
+.status--no i{background:#C9372C}
+.status--done{background:var(--navy-100);color:var(--navy-700)}
+.status--done i{background:var(--navy-400)}
+
+.btn-quiet{
+  border:1px solid var(--line);background:var(--surface);
+  padding:8px 14px;border-radius:var(--r-s);font-size:13px;font-weight:500;color:var(--ink-2);
+  transition:border-color .14s,background .14s,color .14s;
+}
+.btn-quiet:hover{border-color:var(--navy-900);background:var(--navy-900);color:#fff}
+.btn-quiet:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+
+/* ====================== PANEL ====================== */
+.stats{display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:24px}
+@container app (min-width:760px){ .stats{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.stat{
+  padding:15px 16px;border-radius:var(--r-m);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+}
+.stat__k{font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;color:var(--ink-3);font-weight:600}
+.stat__v{
+  font-family:var(--font-display);font-weight:800;font-size:29px;line-height:1.05;
+  letter-spacing:-.03em;color:var(--navy-900);margin-top:7px;font-variant-numeric:tabular-nums;
+}
+.stat--accent{background:var(--navy-900);border-color:var(--navy-900)}
+.stat--accent .stat__k{color:rgba(255,255,255,.6)}
+.stat--accent .stat__v{color:var(--gold)}
+
+.reqs{display:grid;gap:10px}
+.req{
+  display:grid;gap:12px;grid-template-columns:1fr;
+  padding:15px 16px;border-radius:var(--r-m);
+  background:var(--surface);border:1px solid var(--line);box-shadow:var(--shadow-sm);
+  border-left:3px solid var(--gold);
+}
+@container app (min-width:820px){
+  .req{grid-template-columns:1.6fr 1fr auto;align-items:center}
+}
+.req__who{font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.01em;color:var(--navy-900)}
+.req__dept{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.req__when{font-size:13.5px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.req__when b{color:var(--navy-900);font-weight:600;font-family:var(--font-display)}
+.req__act{display:flex;gap:8px}
+.btn-ok{
+  border:0;background:var(--navy-900);color:#fff;
+  padding:9px 16px;border-radius:var(--r-s);font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;gap:7px;transition:background .14s;
+}
+.btn-ok:hover{background:var(--navy-700)}
+.btn-no{
+  border:1px solid var(--line);background:var(--surface);color:#A81F16;
+  padding:9px 16px;border-radius:var(--r-s);font-size:13px;font-weight:600;
+  transition:background .14s,border-color .14s;
+}
+.btn-no:hover{background:#FBEAE8;border-color:#F0C8C3}
+.btn-ok:focus-visible,.btn-no:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+
+/* ============ PAYLAŞILAN PARÇALAR ============
+   Kalan ekranlarin hepsi bu birkac parcadan kuruluyor: panel,
+   satir, rozet, kucuk segment, anahtar. Yeni bir ekran eklemek
+   yeni bir gorsel dil icat etmek degil, bu parcalari dizmek. */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-l);box-shadow:var(--shadow-sm);overflow:hidden}
+.panel + .panel{margin-top:14px}
+.panel__head{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.panel__title{font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.01em;color:var(--navy-900);margin:0}
+.panel__note{font-size:12.5px;color:var(--ink-3)}
+.panel__act{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.panel__body{padding:15px 16px}
+
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:13px 16px;border-bottom:1px solid var(--line);transition:background .14s}
+.row:last-child{border-bottom:0}
+.row:hover{background:var(--navy-50)}
+.row__icon{width:38px;height:38px;flex:0 0 38px;border-radius:11px;background:var(--navy-50);color:var(--navy-700);display:grid;place-items:center}
+.row__icon svg{width:19px;height:19px}
+.row__main{min-width:0;flex:1 1 200px}
+.row__title{font-family:var(--font-display);font-weight:700;font-size:14.5px;letter-spacing:-.01em;color:var(--navy-900)}
+.row__sub{font-size:12.5px;color:var(--ink-3);margin-top:2px}
+.row__act{display:flex;gap:7px;flex-wrap:wrap;align-items:center;margin-left:auto}
+
+.empty{display:grid;gap:7px;justify-items:center;text-align:center;padding:38px 20px;color:var(--ink-3);font-size:13.5px}
+.empty svg{width:32px;height:32px;color:var(--navy-200)}
+.empty b{font-family:var(--font-display);font-size:15px;color:var(--navy-900)}
+
+/* Kucuk segment — cihaz durumu gibi uc secenekli alanlar icin */
+.segsm{display:inline-flex;background:var(--navy-50);border:1px solid var(--line);border-radius:999px;padding:3px}
+.segsm button{border:0;background:transparent;color:var(--ink-2);padding:5px 12px;border-radius:999px;font-size:12.5px;font-weight:600;transition:background .14s,color .14s}
+.segsm button[aria-pressed="true"]{background:var(--navy-900);color:#fff}
+.segsm button[aria-pressed="true"][data-tone="warn"]{background:#8A6208}
+.segsm button[aria-pressed="true"][data-tone="off"]{background:var(--ink-2)}
+.segsm button:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+
+.switch{position:relative;width:44px;height:25px;flex:0 0 44px;border-radius:999px;border:0;background:var(--line-2);transition:background .16s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:19px;height:19px;border-radius:50%;background:#fff;box-shadow:var(--shadow-sm);transition:transform .16s}
+.switch[aria-pressed="true"]{background:var(--navy-900)}
+.switch[aria-pressed="true"]::after{transform:translateX(19px)}
+.switch:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+
+.stars{display:inline-flex;gap:2px;color:var(--gold-deep)}
+.stars svg{width:15px;height:15px}
+.stars .off{color:var(--navy-200)}
+
+.field textarea,.field select{
+  font:inherit;font-size:14px;color:var(--ink);width:100%;
+  padding:10px 12px;border-radius:var(--r-s);
+  border:1px solid var(--line);background:var(--surface);
+}
+.field textarea{min-height:76px;resize:vertical}
+.field textarea:focus,.field select:focus{outline:none;border-color:var(--navy-600);box-shadow:0 0 0 3px rgba(30,64,128,.13)}
+
+/* ====================== ANA SAYFA ====================== */
+.hero{
+  display:grid;gap:18px;padding:20px;border-radius:var(--r-l);
+  background:linear-gradient(150deg,var(--navy-800),var(--navy-950));
+  color:#fff;box-shadow:var(--shadow-console);
+}
+@container app (min-width:700px){ .hero{grid-template-columns:1fr auto;align-items:center;padding:24px 26px} }
+.hero__k{font-size:10.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--gold);font-weight:700}
+.hero__t{
+  font-family:var(--font-display);font-weight:800;margin:8px 0 0;
+  font-size:clamp(23px,4.6cqi,34px);letter-spacing:-.03em;line-height:1.04;
+  font-variant-numeric:tabular-nums;
+}
+.hero__m{font-size:13.5px;color:rgba(255,255,255,.66);margin-top:7px}
+.hero__act{display:flex;gap:8px;flex-wrap:wrap}
+.btn-onnavy{border:0;background:rgba(255,255,255,.12);color:#fff;padding:11px 18px;border-radius:var(--r-s);font-size:13.5px;font-weight:600;transition:background .14s}
+.btn-onnavy:hover{background:rgba(255,255,255,.22)}
+.btn-onnavy--gold{background:var(--gold);color:var(--navy-950);font-family:var(--font-display);font-weight:700}
+.btn-onnavy--gold:hover{background:var(--gold-hi)}
+.btn-onnavy:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+
+.ann{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.ann:last-child{border-bottom:0}
+.ann__dot{width:8px;height:8px;border-radius:50%;background:var(--gold);margin-top:6px;flex:0 0 8px}
+.ann__dot--quiet{background:var(--navy-200)}
+.ann__t{font-family:var(--font-display);font-weight:700;font-size:14.5px;color:var(--navy-900);letter-spacing:-.01em}
+.ann__b{font-size:13px;color:var(--ink-2);margin-top:3px;line-height:1.52;max-width:70ch}
+.ann__d{font-size:11.5px;color:var(--ink-3);margin-top:5px}
+
+/* ====================== GALERİ ====================== */
+.gal{display:grid;gap:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+@container app (min-width:620px){ .gal{grid-template-columns:repeat(3,minmax(0,1fr))} }
+@container app (min-width:980px){ .gal{grid-template-columns:repeat(4,minmax(0,1fr))} }
+.shot{
+  position:relative;display:block;overflow:hidden;
+  aspect-ratio:4/3;border-radius:var(--r-m);
+  border:1px solid var(--line);background:var(--navy-100);
+}
+.shot__img{position:absolute;inset:0;transition:transform .4s ease}
+.shot:hover .shot__img{transform:scale(1.05)}
+.shot__cap{
+  position:absolute;left:0;right:0;bottom:0;z-index:1;
+  padding:26px 12px 10px;color:#fff;font-size:12.5px;font-weight:500;
+  background:linear-gradient(transparent,rgba(6,16,42,.8));
+}
+.shot:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+/* Yer tutucu gorseller: gercek fotograflar gelince bu siniflar gider */
+.g1{background:linear-gradient(135deg,#16305C,#06102A)}
+.g2{background:linear-gradient(135deg,#1E4080,#5C7AAE)}
+.g3{background:linear-gradient(140deg,#0B1B3A 40%,#A8821F)}
+.g4{background:linear-gradient(135deg,#2C4E8C,#0B1B3A)}
+.g5{background:linear-gradient(160deg,#D4AF37 10%,#16305C)}
+.g6{background:linear-gradient(135deg,#06102A,#2C4E8C)}
+.gtx{position:absolute;inset:0;opacity:.17;background:repeating-linear-gradient(115deg,transparent 0 13px,rgba(255,255,255,.5) 13px 14px)}
+
+/* ====================== GİRİŞ ====================== */
+.app[data-chrome="off"] .rail,
+.app[data-chrome="off"] .topbar,
+.app[data-chrome="off"] .tabbar{display:none}
+.app[data-chrome="off"] .content{padding:0}
+.app[data-chrome="off"] .inner{max-width:none}
+
+.auth{display:grid;grid-template-columns:1fr;min-height:720px}
+@container app (min-width:860px){ .auth{grid-template-columns:1.05fr 1fr} }
+.auth__side{display:none}
+@container app (min-width:860px){
+  .auth__side{
+    display:flex;flex-direction:column;justify-content:space-between;gap:30px;padding:40px;
+    background:linear-gradient(155deg,var(--navy-800),var(--navy-950));color:#fff;
+  }
+}
+.auth__claim{font-family:var(--font-display);font-weight:800;font-size:34px;line-height:1.06;letter-spacing:-.035em;max-width:14ch}
+.auth__claim em{font-style:normal;color:var(--gold)}
+.auth__list{display:grid;gap:11px;margin-top:22px}
+.auth__li{display:flex;gap:11px;align-items:flex-start;font-size:14px;color:rgba(255,255,255,.76);line-height:1.5}
+.auth__li svg{width:18px;height:18px;flex:0 0 18px;color:var(--gold);margin-top:2px}
+.auth__foot{font-size:12px;color:rgba(255,255,255,.45)}
+
+.auth__form{display:grid;align-content:center;padding:34px 20px 44px}
+@container app (min-width:860px){ .auth__form{padding:40px} }
+.auth__box{width:100%;max-width:372px;margin:0 auto;display:grid;gap:13px}
+.auth__brand{display:flex;align-items:center;gap:11px;margin-bottom:6px}
+@container app (min-width:860px){ .auth__brand{display:none} }
+.btn-google{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  border:1px solid var(--line-2);background:var(--surface);color:var(--ink);
+  padding:12px 16px;border-radius:var(--r-s);font-size:14px;font-weight:600;
+  transition:background .14s,border-color .14s;
+}
+.btn-google:hover{background:var(--navy-50);border-color:var(--navy-400)}
+.btn-google:focus-visible{outline:2px solid var(--navy-600);outline-offset:2px}
+.orline{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase}
+.orline::before,.orline::after{content:"";flex:1;height:1px;background:var(--line)}
+.auth__small{font-size:13px;color:var(--ink-2);text-align:center}
+.auth__small a{color:var(--navy-700);font-weight:600}
+
+/* ====================== TAKVİM ====================== */
+.hours{display:grid;gap:8px}
+.hrow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:11px 14px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface)}
+.hrow--off{background:var(--navy-50)}
+.hrow--off .timepair{opacity:.4;pointer-events:none}
+.hrow__d{font-family:var(--font-display);font-weight:700;font-size:14px;color:var(--navy-900);min-width:96px}
+.timepair{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--ink-3)}
+.timepair input{
+  width:82px;padding:8px 10px;border-radius:9px;border:1px solid var(--line);
+  font:inherit;font-size:13.5px;font-variant-numeric:tabular-nums;color:var(--ink);background:var(--surface);
+}
+.timepair input:focus{outline:none;border-color:var(--navy-600);box-shadow:0 0 0 3px rgba(30,64,128,.13)}
+.hrow__s{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12.5px;color:var(--ink-3)}
+
+/* ====================== GERİ BİLDİRİM ====================== */
+.score{display:grid;gap:18px;grid-template-columns:1fr}
+@container app (min-width:620px){ .score{grid-template-columns:auto 1fr;align-items:center;gap:28px} }
+.bignum{font-family:var(--font-display);font-weight:800;font-size:46px;line-height:1;letter-spacing:-.045em;color:var(--navy-900);font-variant-numeric:tabular-nums}
+.dist{display:grid;gap:6px;min-width:0}
+.distrow{display:flex;align-items:center;gap:10px;font-size:12.5px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.distrow__k{width:14px;text-align:right}
+.distrow__bar{flex:1;height:7px;border-radius:999px;background:var(--navy-100);overflow:hidden}
+.distrow__bar i{display:block;height:100%;border-radius:999px;background:var(--navy-700)}
+.distrow__n{width:26px;text-align:right}
+.fb__t{font-size:13.5px;color:var(--ink-2);line-height:1.55;margin-top:7px;max-width:72ch}
+
+/* ====================== YÜKLEME ALANI ====================== */
+.drop{
+  display:grid;justify-items:center;gap:6px;text-align:center;
+  padding:32px 18px;border:2px dashed var(--line-2);border-radius:var(--r-m);
+  background:var(--navy-50);color:var(--ink-3);font-size:12.5px;
+}
+.drop b{font-family:var(--font-display);color:var(--navy-900);font-size:14.5px}
+.drop svg{width:28px;height:28px;color:var(--navy-400);margin-bottom:2px}
+.thumb{width:54px;height:40px;flex:0 0 54px;border-radius:9px;overflow:hidden;position:relative;border:1px solid var(--line)}
+
+/* ====================== ORTAK ====================== */
+.screen[hidden]{display:none}
+@media (prefers-reduced-motion:reduce){
+  *{transition:none !important;animation:none !important}
+}
+</style>
+</head>
+<body>
+
+<header class="mock">
+  <div class="mock__brand">HRÜ Espor · Tasarım</div>
+
+  <div class="mock__group">
+    <span class="mock__label">Ekran</span>
+    <select class="mock__pick" id="screenPick" aria-label="Gösterilecek ekran">
+      <optgroup label="Öğrenci">
+        <option value="home">Ana sayfa</option>
+        <option value="booking" selected>Randevu al</option>
+        <option value="mine">Randevularım</option>
+        <option value="gallery">Galeri</option>
+        <option value="login">Giriş / Kayıt</option>
+      </optgroup>
+      <optgroup label="Yönetim">
+        <option value="panel">Randevular</option>
+        <option value="devices">Cihazlar</option>
+        <option value="calendar">Takvim</option>
+        <option value="news">Duyurular</option>
+        <option value="photos">Galeri yönetimi</option>
+        <option value="feedback">Geri bildirimler</option>
+      </optgroup>
+    </select>
+  </div>
+
+  <div class="mock__group">
+    <span class="mock__label">Genişlik</span>
+    <div class="seg" id="segWidth">
+      <button type="button" data-w="390" aria-pressed="false">Telefon</button>
+      <button type="button" data-w="820" aria-pressed="false">Tablet</button>
+      <button type="button" data-w="1240" aria-pressed="true">Masaüstü</button>
+    </div>
+  </div>
+
+  <div class="mock__group">
+    <span class="mock__label">Izgara</span>
+    <div class="seg" id="segVariant">
+      <button type="button" data-v="light" aria-pressed="true">Açık</button>
+      <button type="button" data-v="console" aria-pressed="false">Lacivert</button>
+    </div>
+  </div>
+</header>
+
+<div class="stagewrap">
+<div class="stage" id="stage">
+<div class="app" id="app" data-variant="light">
+<div class="shell">
+
+  <!-- ============ KENAR ÇUBUĞU ============ -->
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand__mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <path fill="currentColor" fill-rule="evenodd" d="M6 3h4l-3 18H3L6 3Zm10 0h4l-3 18h-4l3-18ZM8.83 10h6l-.66 4h-6l.66-4Z"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand__name">HRÜ Espor Merkezi</div>
+        <div class="brand__sub">Randevu sistemi</div>
+      </div>
+    </div>
+
+    <div class="rail__head">Menü</div>
+    <button class="navitem" type="button" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      Ana sayfa
+    </button>
+    <button class="navitem" type="button" data-nav="booking" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Randevu al
+    </button>
+    <button class="navitem" type="button" data-nav="mine">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      Randevularım
+    </button>
+    <button class="navitem" type="button" data-nav="gallery">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 17 5-4 4 3 3-2 6 4"/></svg>
+      Galeri
+    </button>
+
+    <div class="rail__head">Yönetim</div>
+    <button class="navitem" type="button" data-nav="panel">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M9 11l2 2 4-4"/><rect x="4" y="3" width="16" height="18" rx="2"/></svg>
+      Randevular
+      <span style="margin-left:auto;background:var(--gold);color:var(--navy-950);font-size:11px;font-weight:700;border-radius:999px;padding:1px 7px">3</span>
+    </button>
+    <button class="navitem" type="button" data-nav="devices">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      Cihazlar
+    </button>
+    <button class="navitem" type="button" data-nav="calendar">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Takvim
+    </button>
+    <button class="navitem" type="button" data-nav="news">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 11v2a1 1 0 0 0 1 1h3l6 4V6L7 10H4a1 1 0 0 0-1 1ZM17 9a4 4 0 0 1 0 6"/></svg>
+      Duyurular
+    </button>
+    <button class="navitem" type="button" data-nav="photos">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 17 5-4 4 3 3-2 6 4"/></svg>
+      Galeri yönetimi
+    </button>
+    <button class="navitem" type="button" data-nav="feedback">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+      Geri bildirimler
+    </button>
+
+    <div class="rail__foot">
+      <button class="navitem" type="button">
+        <span class="avatar">AŞ</span>
+        <span style="min-width:0">
+          <span style="display:block;font-size:13.5px;font-weight:600;color:var(--ink)">Aydın Şahin</span>
+          <span style="display:block;font-size:11.5px;color:var(--ink-3)">Süper yönetici</span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+
+    <!-- ============ DAR EKRAN ÜST ÇUBUĞU ============ -->
+    <header class="topbar">
+      <div class="brand__mark" style="width:32px;height:32px;flex:0 0 32px;border-radius:10px">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true">
+          <path fill="currentColor" fill-rule="evenodd" d="M6 3h4l-3 18H3L6 3Zm10 0h4l-3 18h-4l3-18ZM8.83 10h6l-.66 4h-6l.66-4Z"/>
+        </svg>
+      </div>
+      <div style="font-family:var(--font-display);font-weight:700;font-size:14.5px;letter-spacing:-.01em">HRÜ Espor Merkezi</div>
+      <span class="avatar" style="margin-left:auto">AŞ</span>
+    </header>
+
+    <main class="content">
+      <div class="inner">
+
+        <!-- =================== EKRAN 1: RANDEVU AL =================== -->
+        <section class="screen" id="screen-booking">
+          <h1 class="page-title">Randevu al</h1>
+          <p class="page-sub">Cihazı ve kişi sayısını seç, sonra başlangıç ve bitiş saatine dokun.</p>
+
+          <div class="step">
+            <h2 class="section-title">Cihaz ve kişi sayısı</h2>
+
+            <div class="setup">
+              <div class="devices" id="deviceGroup">
+                <button class="device" type="button" data-device="pc" aria-pressed="true">
+                  <span class="device__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg>
+                  </span>
+                  <span>
+                    <span class="device__name">Bilgisayar</span>
+                    <span class="device__meta">10 istasyon · RTX 4060</span>
+                  </span>
+                </button>
+
+                <button class="device" type="button" data-device="console" aria-pressed="false">
+                  <span class="device__icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M7 11h4M9 9v4M15.5 10.5h.01M17.5 12.5h.01"/><path d="M6.8 6.5h10.4a4 4 0 0 1 3.9 3.1l1 4.6c.5 2.2-1.9 3.8-3.6 2.4l-1.9-1.5H7.4l-1.9 1.5c-1.7 1.4-4.1-.2-3.6-2.4l1-4.6a4 4 0 0 1 3.9-3.1Z"/></svg>
+                  </span>
+                  <span>
+                    <span class="device__name">PlayStation</span>
+                    <span class="device__meta">1 konsol · PS5</span>
+                  </span>
+                </button>
+              </div>
+
+              <div class="people">
+                <span class="people__label">Kişi</span>
+                <div class="stepper">
+                  <button type="button" id="pMinus" aria-label="Kişi sayısını azalt">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M5 12h14"/></svg>
+                  </button>
+                  <span class="stepper__val" id="pVal" aria-live="polite">1 kişi</span>
+                  <button type="button" id="pPlus" aria-label="Kişi sayısını artır">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+                <p class="people__need" id="pNote"><b>1 bilgisayar</b> gerekiyor</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <h2 class="section-title">Ne zaman?</h2>
+
+            <div class="console">
+              <div class="days" id="dayStrip"></div>
+
+              <div class="console__head">
+                <h3 class="console__title">05 Kasım Perşembe</h3>
+                <div class="legend">
+                  <span><i style="background:var(--ok)"></i> Bol</span>
+                  <span><i style="background:var(--warn)"></i> Azalıyor</span>
+                  <span><i style="background:var(--full)"></i> Dolu</span>
+                </div>
+              </div>
+
+              <div class="slots" id="slotGrid"></div>
+            </div>
+
+            <p class="hint" style="margin-top:10px">
+              Kutudaki rakam aralığın başlangıcı — <b>18–19</b> yazan kutu 18.00'dan 19.00'a kadar.
+              Çubuk o saatteki doluluğu, altındaki sayı dolu/toplam cihazı gösterir.
+              Yeterli boş cihazı olmayan saatler kapalı görünür.
+            </p>
+          </div>
+
+          <div class="step" id="partyStep" hidden>
+            <div class="section-head">
+              <h2 class="section-title">Yanındakiler</h2>
+              <span class="hint" id="partyCount"></span>
+            </div>
+            <div class="group" id="party"></div>
+          </div>
+
+          <div class="consent" id="consent">
+            <input class="consent__box" type="checkbox" id="consentBox">
+            <label class="consent__text" for="consentBox">
+              <b>Kullandığım cihazların ve alanın temizliğinden sorumlu olduğumu kabul ediyorum.</b>
+              Masayı, kulaklığı ve çevreni bulduğun gibi bırak, çöpünü yanında götür.
+              Grup randevusunda bu sorumluluk gruptaki herkese aittir.
+            </label>
+          </div>
+
+          <div class="submitbar" id="submitbar"></div>
+        </section>
+
+        <!-- =================== EKRAN 2: RANDEVULARIM =================== -->
+        <section class="screen" id="screen-mine" hidden>
+          <h1 class="page-title">Randevularım</h1>
+          <p class="page-sub">Bekleyen taleplerini ve geçmişini buradan izle.</p>
+
+          <div class="filters" style="margin-top:24px">
+            <button class="chip" type="button" aria-pressed="true">Tümü · 12</button>
+            <button class="chip" type="button" aria-pressed="false">Bekleyen · 1</button>
+            <button class="chip" type="button" aria-pressed="false">Onaylı · 2</button>
+            <button class="chip" type="button" aria-pressed="false">Geçmiş · 9</button>
+          </div>
+
+          <div class="cards">
+            <article class="rcard">
+              <div class="datechip"><span class="datechip__d">05</span><span class="datechip__m">Kas</span></div>
+              <div class="rcard__body">
+                <div class="rcard__time">20.00 – 23.00</div>
+                <div class="rcard__meta">
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg> 3 bilgisayar</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0M16 11a3 3 0 0 0 0-6M21 20a5 5 0 0 0-4-4.9"/></svg> 3 kişi</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 3 saat</span>
+                </div>
+              </div>
+              <div class="rcard__side">
+                <span class="status status--pending"><i></i> Onay bekliyor</span>
+                <button class="btn-quiet" type="button" style="margin-left:auto">İptal et</button>
+              </div>
+            </article>
+
+            <article class="rcard">
+              <div class="datechip"><span class="datechip__d">07</span><span class="datechip__m">Kas</span></div>
+              <div class="rcard__body">
+                <div class="rcard__time">14.00 – 16.00</div>
+                <div class="rcard__meta">
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6.8 6.5h10.4a4 4 0 0 1 3.9 3.1l1 4.6c.5 2.2-1.9 3.8-3.6 2.4l-1.9-1.5H7.4l-1.9 1.5c-1.7 1.4-4.1-.2-3.6-2.4l1-4.6a4 4 0 0 1 3.9-3.1Z"/></svg> PlayStation</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/></svg> 1 kişi</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 2 saat</span>
+                </div>
+              </div>
+              <div class="rcard__side">
+                <span class="status status--ok"><i></i> Onaylandı</span>
+                <button class="btn-quiet" type="button" style="margin-left:auto">İptal et</button>
+              </div>
+            </article>
+
+            <article class="rcard">
+              <div class="datechip" style="background:var(--navy-100)"><span class="datechip__d" style="color:var(--navy-700)">28</span><span class="datechip__m" style="color:var(--navy-400)">Eki</span></div>
+              <div class="rcard__body">
+                <div class="rcard__time" style="color:var(--ink-2)">18.00 – 20.00</div>
+                <div class="rcard__meta">
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg> 1 bilgisayar</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> 2 saat</span>
+                </div>
+              </div>
+              <div class="rcard__side">
+                <span class="status status--done"><i></i> Tamamlandı</span>
+                <button class="btn-quiet" type="button" style="margin-left:auto">Değerlendir</button>
+              </div>
+            </article>
+
+            <article class="rcard">
+              <div class="datechip" style="background:var(--navy-100)"><span class="datechip__d" style="color:var(--navy-700)">21</span><span class="datechip__m" style="color:var(--navy-400)">Eki</span></div>
+              <div class="rcard__body">
+                <div class="rcard__time" style="color:var(--ink-2)">11.00 – 13.00</div>
+                <div class="rcard__meta">
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg> 5 bilgisayar</span>
+                  <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/></svg> 5 kişi</span>
+                </div>
+              </div>
+              <div class="rcard__side">
+                <span class="status status--no"><i></i> Reddedildi</span>
+                <span class="hint" style="margin-left:auto;text-align:right">Turnuva provası</span>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================== EKRAN 3: PANEL =================== -->
+        <section class="screen" id="screen-panel" hidden>
+          <h1 class="page-title">Randevular</h1>
+          <p class="page-sub">Bekleyen talepleri karara bağla. Her işlem loga yazılır.</p>
+
+          <div class="stats" style="margin-top:26px">
+            <div class="stat stat--accent"><div class="stat__k">Bekleyen</div><div class="stat__v">3</div></div>
+            <div class="stat"><div class="stat__k">Bugün onaylı</div><div class="stat__v">14</div></div>
+            <div class="stat"><div class="stat__k">Doluluk</div><div class="stat__v">68%</div></div>
+            <div class="stat"><div class="stat__k">Pasif cihaz</div><div class="stat__v">1</div></div>
+          </div>
+
+          <div class="filters">
+            <button class="chip" type="button" aria-pressed="true">Bekleyen</button>
+            <button class="chip" type="button" aria-pressed="false">Onaylı</button>
+            <button class="chip" type="button" aria-pressed="false">Reddedilen</button>
+            <button class="chip" type="button" aria-pressed="false">Bugün</button>
+          </div>
+
+          <div class="reqs">
+            <article class="req">
+              <div>
+                <div class="req__who">Mehmet Yıldız <span style="font-weight:500;color:var(--ink-3);font-size:13px">+2 kişi</span></div>
+                <div class="req__dept">Bilgisayar Mühendisliği · 2101090045</div>
+              </div>
+              <div class="req__when">05 Kasım · <b>20.00–23.00</b><br><span style="color:var(--ink-3)">3 bilgisayar · 3 saat</span></div>
+              <div class="req__act">
+                <button class="btn-ok" type="button">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                  Onayla
+                </button>
+                <button class="btn-no" type="button">Reddet</button>
+              </div>
+            </article>
+
+            <article class="req">
+              <div>
+                <div class="req__who">Elif Kaya</div>
+                <div class="req__dept">Elektrik-Elektronik Mühendisliği · 2201040112</div>
+              </div>
+              <div class="req__when">06 Kasım · <b>14.00–16.00</b><br><span style="color:var(--ink-3)">PlayStation · 2 saat</span></div>
+              <div class="req__act">
+                <button class="btn-ok" type="button">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                  Onayla
+                </button>
+                <button class="btn-no" type="button">Reddet</button>
+              </div>
+            </article>
+
+            <article class="req">
+              <div>
+                <div class="req__who">Burak Demir <span style="font-weight:500;color:var(--ink-3);font-size:13px">+4 kişi</span></div>
+                <div class="req__dept">İnşaat Mühendisliği · 2001020078</div>
+              </div>
+              <div class="req__when">08 Kasım · <b>19.00–22.00</b><br><span style="color:var(--ink-3)">5 bilgisayar · 3 saat</span></div>
+              <div class="req__act">
+                <button class="btn-ok" type="button">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                  Onayla
+                </button>
+                <button class="btn-no" type="button">Reddet</button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <!-- =================== ANA SAYFA =================== -->
+        <section class="screen" id="screen-home" hidden>
+          <h1 class="page-title">Merhaba Aydın</h1>
+          <p class="page-sub">HRÜ Espor Merkezi randevu sistemi.</p>
+
+          <div class="step">
+            <div class="hero">
+              <div>
+                <div class="hero__k">Yaklaşan randevun</div>
+                <div class="hero__t">07 Kasım Cumartesi · 20.00 – 23.00</div>
+                <div class="hero__m">3 bilgisayar · 3 kişi · onaylandı · 2 saat 12 dakika sonra</div>
+              </div>
+              <div class="hero__act">
+                <button class="btn-onnavy" type="button">Detay</button>
+                <button class="btn-onnavy" type="button">İptal et</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="stats">
+              <div class="stat stat--accent"><div class="stat__k">Bekleyen talep</div><div class="stat__v">3</div></div>
+              <div class="stat"><div class="stat__k">Bugün onaylı</div><div class="stat__v">14</div></div>
+              <div class="stat"><div class="stat__k">Doluluk</div><div class="stat__v">68%</div></div>
+              <div class="stat"><div class="stat__k">Pasif cihaz</div><div class="stat__v">1</div></div>
+            </div>
+          </div>
+
+          <div class="step">
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">Duyurular</h2>
+                <span class="panel__note">3 aktif</span>
+              </div>
+
+              <div class="ann">
+                <span class="ann__dot"></span>
+                <div>
+                  <div class="ann__t">Kış dönemi turnuvası kayıtları açıldı</div>
+                  <p class="ann__b">Valorant ve FC 26 branşlarında takım kayıtları 20 Kasım'a kadar sürüyor. Kayıt için merkezdeki görevliye başvur.</p>
+                  <div class="ann__d">05 Kasım · 20 Kasım'a kadar</div>
+                </div>
+              </div>
+
+              <div class="ann">
+                <span class="ann__dot"></span>
+                <div>
+                  <div class="ann__t">PS5 kolu değişti</div>
+                  <p class="ann__b">İkinci kol onarımdan geldi, PlayStation randevularında iki kişilik oyunlar tekrar mümkün.</p>
+                  <div class="ann__d">03 Kasım</div>
+                </div>
+              </div>
+
+              <div class="ann">
+                <span class="ann__dot ann__dot--quiet"></span>
+                <div>
+                  <div class="ann__t">Salon temizliği hatırlatması</div>
+                  <p class="ann__b">Kalkarken masanı ve kulaklığını bulduğun gibi bırak. Üst üste uyarı alan kullanıcıların randevu hakkı bir hafta askıya alınıyor.</p>
+                  <div class="ann__d">28 Ekim</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== GALERİ =================== -->
+        <section class="screen" id="screen-gallery" hidden>
+          <h1 class="page-title">Galeri</h1>
+          <p class="page-sub">Merkezden kareler. Gelmeden önce nasıl bir yer olduğunu gör.</p>
+
+          <div class="filters" style="margin-top:24px">
+            <button class="chip" type="button" aria-pressed="true">Tümü · 18</button>
+            <button class="chip" type="button" aria-pressed="false">Salon</button>
+            <button class="chip" type="button" aria-pressed="false">Turnuvalar</button>
+            <button class="chip" type="button" aria-pressed="false">Ekipman</button>
+          </div>
+
+          <div class="gal">
+            <a class="shot" href="#" aria-label="Ana salon, geniş açı"><span class="shot__img g1"><span class="gtx"></span></span><span class="shot__cap">Ana salon</span></a>
+            <a class="shot" href="#" aria-label="Oyuncu istasyonu"><span class="shot__img g2"><span class="gtx"></span></span><span class="shot__cap">İstasyon 03</span></a>
+            <a class="shot" href="#" aria-label="Kış turnuvası finali"><span class="shot__img g3"><span class="gtx"></span></span><span class="shot__cap">Kış turnuvası finali</span></a>
+            <a class="shot" href="#" aria-label="PlayStation köşesi"><span class="shot__img g4"><span class="gtx"></span></span><span class="shot__cap">PlayStation köşesi</span></a>
+            <a class="shot" href="#" aria-label="Kulaklık ve çevre birimleri"><span class="shot__img g6"><span class="gtx"></span></span><span class="shot__cap">Çevre birimleri</span></a>
+            <a class="shot" href="#" aria-label="Takım çalışma masası"><span class="shot__img g5"><span class="gtx"></span></span><span class="shot__cap">Takım masası</span></a>
+            <a class="shot" href="#" aria-label="Salon gece görünümü"><span class="shot__img g1"><span class="gtx"></span></span><span class="shot__cap">Gece vardiyası</span></a>
+            <a class="shot" href="#" aria-label="Açılış günü"><span class="shot__img g2"><span class="gtx"></span></span><span class="shot__cap">Açılış günü · 2026</span></a>
+          </div>
+        </section>
+
+        <!-- =================== GİRİŞ =================== -->
+        <section class="screen" id="screen-login" hidden>
+          <div class="auth">
+            <div class="auth__side">
+              <div class="brand">
+                <div class="brand__mark">
+                  <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 3h4l-3 18H3L6 3Zm10 0h4l-3 18h-4l3-18ZM8.83 10h6l-.66 4h-6l.66-4Z"/></svg>
+                </div>
+                <div>
+                  <div class="brand__name" style="color:#fff">HRÜ Espor Merkezi</div>
+                  <div class="brand__sub" style="color:rgba(255,255,255,.5)">Harran Üniversitesi</div>
+                </div>
+              </div>
+
+              <div>
+                <h2 class="auth__claim">Sıra beklemek yok.</h2>
+                <div class="auth__list">
+                  <div class="auth__li">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                    10 bilgisayar ve 1 PlayStation 5, saat saat ayırtılıyor.
+                  </div>
+                  <div class="auth__li">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                    Merkez 24 saat açık, gece saatleri de randevuya uygun.
+                  </div>
+                  <div class="auth__li">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                    Harran öğrencilerine ücretsiz. Arkadaşlarınla birlikte gel.
+                  </div>
+                </div>
+              </div>
+
+              <div class="auth__foot">HRÜ Espor Kulübü · 2026</div>
+            </div>
+
+            <div class="auth__form">
+              <div class="auth__box">
+                <div class="auth__brand">
+                  <div class="brand__mark">
+                    <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 3h4l-3 18H3L6 3Zm10 0h4l-3 18h-4l3-18ZM8.83 10h6l-.66 4h-6l.66-4Z"/></svg>
+                  </div>
+                  <div class="brand__name">HRÜ Espor Merkezi</div>
+                </div>
+
+                <div>
+                  <h1 class="page-title" style="font-size:28px">Giriş yap</h1>
+                  <p class="page-sub" style="font-size:13.5px">Randevu almak için önce hesabına gir.</p>
+                </div>
+
+                <button class="btn-google" type="button">
+                  <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#4285F4" d="M45 24.5c0-1.6-.1-2.8-.4-4H24v7.4h12c-.2 2-1.5 5-4.4 7l6.7 5.2c4-3.7 6.7-9.1 6.7-15.6Z"/><path fill="#34A853" d="M24 46c5.9 0 10.8-2 14.4-5.3l-6.7-5.2c-1.8 1.3-4.3 2.2-7.7 2.2-5.8 0-10.8-3.9-12.6-9.2l-7 5.4C7.9 41 15.4 46 24 46Z"/><path fill="#FBBC05" d="M11.4 28.5c-.5-1.4-.8-2.9-.8-4.5s.3-3.1.7-4.5l-7-5.4A22 22 0 0 0 2 24c0 3.5.9 6.9 2.4 9.9l7-5.4Z"/><path fill="#EA4335" d="M24 10.4c4.1 0 6.9 1.8 8.5 3.3l6.2-6C34.8 4.2 29.9 2 24 2 15.4 2 7.9 7 4.3 14.1l7 5.4c1.8-5.3 6.8-9.1 12.7-9.1Z"/></svg>
+                  Google ile devam et
+                </button>
+
+                <div class="orline">ya da</div>
+
+                <div class="field">
+                  <label for="aEmail">E-posta</label>
+                  <input id="aEmail" type="email" placeholder="ornek@harran.edu.tr">
+                </div>
+
+                <div class="field">
+                  <label for="aPass">Şifre</label>
+                  <input id="aPass" type="password" placeholder="••••••••">
+                </div>
+
+                <button class="btn-primary" type="button" style="width:100%">Giriş yap</button>
+
+                <p class="auth__small">Şifreni mi unuttun? <a href="#">Sıfırla</a></p>
+                <p class="auth__small">Hesabın yok mu? <a href="#">Kayıt ol</a></p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== CİHAZLAR =================== -->
+        <section class="screen" id="screen-devices" hidden>
+          <h1 class="page-title">Cihazlar</h1>
+          <p class="page-sub">Bakıma alınan cihaz o saatlerde randevuya kapanır; mevcut randevular bozulmaz.</p>
+
+          <div class="step">
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">11 cihaz</h2>
+                <span class="panel__note">10 aktif · 1 bakımda</span>
+                <div class="panel__act">
+                  <button class="btn-quiet" type="button">Yeni cihaz</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <span class="row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg></span>
+                <div class="row__main">
+                  <div class="row__title">PC-01</div>
+                  <div class="row__sub">Bilgisayar · 1 kişi · RTX 4060</div>
+                </div>
+                <div class="row__act">
+                  <div class="segsm" data-seg="status">
+                    <button type="button" aria-pressed="true">Aktif</button>
+                    <button type="button" data-tone="warn" aria-pressed="false">Bakımda</button>
+                    <button type="button" data-tone="off" aria-pressed="false">Pasif</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <span class="row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg></span>
+                <div class="row__main">
+                  <div class="row__title">PC-02</div>
+                  <div class="row__sub">Bilgisayar · 1 kişi · RTX 4060</div>
+                </div>
+                <div class="row__act">
+                  <div class="segsm" data-seg="status">
+                    <button type="button" aria-pressed="true">Aktif</button>
+                    <button type="button" data-tone="warn" aria-pressed="false">Bakımda</button>
+                    <button type="button" data-tone="off" aria-pressed="false">Pasif</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <span class="row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg></span>
+                <div class="row__main">
+                  <div class="row__title">PC-07</div>
+                  <div class="row__sub">Bilgisayar · 1 kişi · ekran paneli değişiyor</div>
+                </div>
+                <div class="row__act">
+                  <div class="segsm" data-seg="status">
+                    <button type="button" aria-pressed="false">Aktif</button>
+                    <button type="button" data-tone="warn" aria-pressed="true">Bakımda</button>
+                    <button type="button" data-tone="off" aria-pressed="false">Pasif</button>
+                  </div>
+                </div>
+              </div>
+
+              <div class="row">
+                <span class="row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6.8 6.5h10.4a4 4 0 0 1 3.9 3.1l1 4.6c.5 2.2-1.9 3.8-3.6 2.4l-1.9-1.5H7.4l-1.9 1.5c-1.7 1.4-4.1-.2-3.6-2.4l1-4.6a4 4 0 0 1 3.9-3.1Z"/></svg></span>
+                <div class="row__main">
+                  <div class="row__title">PS5-01</div>
+                  <div class="row__sub">Konsol · 2 kişi · iki kol</div>
+                </div>
+                <div class="row__act">
+                  <div class="segsm" data-seg="status">
+                    <button type="button" aria-pressed="true">Aktif</button>
+                    <button type="button" data-tone="warn" aria-pressed="false">Bakımda</button>
+                    <button type="button" data-tone="off" aria-pressed="false">Pasif</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== TAKVİM =================== -->
+        <section class="screen" id="screen-calendar" hidden>
+          <h1 class="page-title">Takvim</h1>
+          <p class="page-sub">Merkezin hangi saatlerde randevuya açık olduğunu ve kapalı günleri buradan yönet.</p>
+
+          <div class="step">
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">Çalışma saatleri</h2>
+                <span class="panel__note">00.00 – 24.00 yazmak günü tamamen açar</span>
+              </div>
+              <div class="panel__body">
+                <div class="hours" id="hoursList">
+                  <div class="hrow"><span class="hrow__d">Pazartesi</span><span class="timepair"><input value="00:00" aria-label="Pazartesi açılış"> – <input value="24:00" aria-label="Pazartesi kapanış"></span><span class="hrow__s">Açık <button class="switch" type="button" aria-pressed="true" aria-label="Pazartesi açık"></button></span></div>
+                  <div class="hrow"><span class="hrow__d">Salı</span><span class="timepair"><input value="00:00" aria-label="Salı açılış"> – <input value="24:00" aria-label="Salı kapanış"></span><span class="hrow__s">Açık <button class="switch" type="button" aria-pressed="true" aria-label="Salı açık"></button></span></div>
+                  <div class="hrow"><span class="hrow__d">Çarşamba</span><span class="timepair"><input value="00:00" aria-label="Çarşamba açılış"> – <input value="24:00" aria-label="Çarşamba kapanış"></span><span class="hrow__s">Açık <button class="switch" type="button" aria-pressed="true" aria-label="Çarşamba açık"></button></span></div>
+                  <div class="hrow"><span class="hrow__d">Perşembe</span><span class="timepair"><input value="00:00" aria-label="Perşembe açılış"> – <input value="24:00" aria-label="Perşembe kapanış"></span><span class="hrow__s">Açık <button class="switch" type="button" aria-pressed="true" aria-label="Perşembe açık"></button></span></div>
+                  <div class="hrow"><span class="hrow__d">Cuma</span><span class="timepair"><input value="00:00" aria-label="Cuma açılış"> – <input value="24:00" aria-label="Cuma kapanış"></span><span class="hrow__s">Açık <button class="switch" type="button" aria-pressed="true" aria-label="Cuma açık"></button></span></div>
+                  <div class="hrow"><span class="hrow__d">Cumartesi</span><span class="timepair"><input value="10:00" aria-label="Cumartesi açılış"> – <input value="24:00" aria-label="Cumartesi kapanış"></span><span class="hrow__s">Açık <button class="switch" type="button" aria-pressed="true" aria-label="Cumartesi açık"></button></span></div>
+                  <div class="hrow hrow--off"><span class="hrow__d">Pazar</span><span class="timepair"><input value="12:00" aria-label="Pazar açılış"> – <input value="22:00" aria-label="Pazar kapanış"></span><span class="hrow__s">Kapalı <button class="switch" type="button" aria-pressed="false" aria-label="Pazar açık"></button></span></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">Kapanışlar</h2>
+                <span class="panel__note">Bu aralıktaki onaylı randevular iptal edilip bildirim gider</span>
+                <div class="panel__act"><button class="btn-quiet" type="button">Kapanış ekle</button></div>
+              </div>
+
+              <div class="row">
+                <span class="row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span>
+                <div class="row__main">
+                  <div class="row__title">10 Kasım · 08.00 – 13.00</div>
+                  <div class="row__sub">Atatürk'ü anma programı</div>
+                </div>
+                <div class="row__act">
+                  <span class="status status--pending"><i></i> 2 randevu etkilenir</span>
+                  <button class="btn-quiet" type="button">Kaldır</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <span class="row__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 8v5M12 16h.01"/></svg></span>
+                <div class="row__main">
+                  <div class="row__title">24 – 26 Kasım · tüm gün</div>
+                  <div class="row__sub">Elektrik altyapı çalışması</div>
+                </div>
+                <div class="row__act">
+                  <span class="status status--done"><i></i> Etkilenen yok</span>
+                  <button class="btn-quiet" type="button">Kaldır</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== DUYURULAR =================== -->
+        <section class="screen" id="screen-news" hidden>
+          <h1 class="page-title">Duyurular</h1>
+          <p class="page-sub">Yayındaki duyurular öğrencinin ana sayfasında ve randevu ekranının üstünde görünür.</p>
+
+          <div class="step">
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">Yeni duyuru</h2>
+              </div>
+              <div class="panel__body">
+                <div class="fields" style="padding:0;border:0">
+                  <div class="field field--wide">
+                    <label for="nTitle">Başlık</label>
+                    <input id="nTitle" type="text" placeholder="Kış dönemi turnuvası kayıtları açıldı">
+                  </div>
+                  <div class="field field--wide">
+                    <label for="nBody">Metin</label>
+                    <textarea id="nBody" placeholder="Öğrencinin göreceği metin. Kısa tut, tek bir şey söyle."></textarea>
+                  </div>
+                  <div class="field">
+                    <label for="nFrom">Yayın başlangıcı</label>
+                    <input id="nFrom" type="text" value="07.11.2026">
+                  </div>
+                  <div class="field">
+                    <label for="nTo">Yayın bitişi</label>
+                    <input id="nTo" type="text" placeholder="Boş bırakılırsa süresiz">
+                  </div>
+                  <div class="person__foot">
+                    <button class="btn-primary" type="button">Yayınla</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">Tüm duyurular</h2>
+                <span class="panel__note">5 kayıt</span>
+              </div>
+
+              <div class="row">
+                <div class="row__main">
+                  <div class="row__title">Kış dönemi turnuvası kayıtları açıldı</div>
+                  <div class="row__sub">05 Kasım – 20 Kasım</div>
+                </div>
+                <div class="row__act">
+                  <span class="status status--ok"><i></i> Yayında</span>
+                  <button class="btn-quiet" type="button">Düzenle</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row__main">
+                  <div class="row__title">PS5 kolu değişti</div>
+                  <div class="row__sub">03 Kasım – süresiz</div>
+                </div>
+                <div class="row__act">
+                  <span class="status status--ok"><i></i> Yayında</span>
+                  <button class="btn-quiet" type="button">Düzenle</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row__main">
+                  <div class="row__title">Yeni dönem çalışma saatleri</div>
+                  <div class="row__sub">Henüz yayınlanmadı</div>
+                </div>
+                <div class="row__act">
+                  <span class="status status--pending"><i></i> Taslak</span>
+                  <button class="btn-quiet" type="button">Düzenle</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <div class="row__main">
+                  <div class="row__title">Bahar şenliği turnuvası</div>
+                  <div class="row__sub">12 Nisan – 20 Nisan</div>
+                </div>
+                <div class="row__act">
+                  <span class="status status--done"><i></i> Süresi doldu</span>
+                  <button class="btn-quiet" type="button">Düzenle</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== GALERİ YÖNETİMİ =================== -->
+        <section class="screen" id="screen-photos" hidden>
+          <h1 class="page-title">Galeri yönetimi</h1>
+          <p class="page-sub">Yüklenen görseller yeniden kodlanır, konum bilgisi silinir. En fazla 4 MB, JPEG veya PNG.</p>
+
+          <div class="step">
+            <div class="panel">
+              <div class="panel__body">
+                <div class="drop">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M12 16V4m0 0L7.5 8.5M12 4l4.5 4.5"/><path d="M4 16v2.5A1.5 1.5 0 0 0 5.5 20h13a1.5 1.5 0 0 0 1.5-1.5V16"/></svg>
+                  <b>Görselleri buraya sürükle</b>
+                  Ya da seçmek için tıkla · birden fazla dosya olabilir
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">18 görsel</h2>
+                <span class="panel__note">Kapalı olanlar öğrenciye görünmez</span>
+              </div>
+
+              <div class="row">
+                <span class="thumb"><span class="shot__img g1"><span class="gtx"></span></span></span>
+                <div class="row__main">
+                  <div class="row__title">Ana salon</div>
+                  <div class="row__sub">1. sıra · 05 Kasım · 820 KB</div>
+                </div>
+                <div class="row__act">
+                  <button class="switch" type="button" aria-pressed="true" aria-label="Ana salon görünür"></button>
+                  <button class="btn-quiet" type="button">Sil</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <span class="thumb"><span class="shot__img g3"><span class="gtx"></span></span></span>
+                <div class="row__main">
+                  <div class="row__title">Kış turnuvası finali</div>
+                  <div class="row__sub">2. sıra · 02 Kasım · 1.1 MB</div>
+                </div>
+                <div class="row__act">
+                  <button class="switch" type="button" aria-pressed="true" aria-label="Kış turnuvası finali görünür"></button>
+                  <button class="btn-quiet" type="button">Sil</button>
+                </div>
+              </div>
+
+              <div class="row">
+                <span class="thumb"><span class="shot__img g5"><span class="gtx"></span></span></span>
+                <div class="row__main">
+                  <div class="row__title">Takım masası</div>
+                  <div class="row__sub">3. sıra · 28 Ekim · 640 KB</div>
+                </div>
+                <div class="row__act">
+                  <button class="switch" type="button" aria-pressed="false" aria-label="Takım masası görünür"></button>
+                  <button class="btn-quiet" type="button">Sil</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =================== GERİ BİLDİRİMLER =================== -->
+        <section class="screen" id="screen-feedback" hidden>
+          <h1 class="page-title">Geri bildirimler</h1>
+          <p class="page-sub">Randevusu tamamlanan öğrenciler puan verebiliyor. Anonim gönderilenlerde kim olduğu kayıtlarda da tutulmuyor.</p>
+
+          <div class="step">
+            <div class="panel">
+              <div class="panel__body">
+                <div class="score">
+                  <div>
+                    <div class="bignum">4,6</div>
+                    <div class="stars" aria-label="5 üzerinden 4,6" style="margin-top:6px">
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                      <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                      <svg class="off" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    </div>
+                    <div class="panel__note" style="margin-top:7px">38 değerlendirme · son 30 gün</div>
+                  </div>
+
+                  <div class="dist">
+                    <div class="distrow"><span class="distrow__k">5</span><span class="distrow__bar"><i style="width:68%"></i></span><span class="distrow__n">26</span></div>
+                    <div class="distrow"><span class="distrow__k">4</span><span class="distrow__bar"><i style="width:21%"></i></span><span class="distrow__n">8</span></div>
+                    <div class="distrow"><span class="distrow__k">3</span><span class="distrow__bar"><i style="width:8%"></i></span><span class="distrow__n">3</span></div>
+                    <div class="distrow"><span class="distrow__k">2</span><span class="distrow__bar"><i style="width:3%"></i></span><span class="distrow__n">1</span></div>
+                    <div class="distrow"><span class="distrow__k">1</span><span class="distrow__bar"><i style="width:0%"></i></span><span class="distrow__n">0</span></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__title">Son gönderilenler</h2>
+                <div class="panel__act"><button class="btn-quiet" type="button">Aya göre dışa aktar</button></div>
+              </div>
+
+              <div class="row" style="align-items:flex-start">
+                <div class="row__main">
+                  <div class="stars" aria-label="5 yıldız">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                  </div>
+                  <p class="fb__t">Makineler hızlı, kulaklıklar yeni. Gece saatlerinde boş olması çok iyi, ders arasında geliyorum.</p>
+                  <div class="row__sub">Elif K. · 05 Kasım</div>
+                </div>
+              </div>
+
+              <div class="row" style="align-items:flex-start">
+                <div class="row__main">
+                  <div class="stars" aria-label="3 yıldız">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg class="off" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg class="off" viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                  </div>
+                  <p class="fb__t">PC-07 açılmadı, görevli başka makineye aldı ama 20 dakika kaybettim. Bakımdaki cihazlar randevuda görünmese iyi olur.</p>
+                  <div class="row__sub"><span class="status status--done" style="font-size:11px;padding:3px 9px"><i></i> Anonim</span> · 04 Kasım</div>
+                </div>
+              </div>
+
+              <div class="row" style="align-items:flex-start">
+                <div class="row__main">
+                  <div class="stars" aria-label="5 yıldız">
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                    <svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 3.6 2.6 5.3 5.9.9-4.3 4.1 1 5.8-5.2-2.7-5.2 2.7 1-5.8L3.5 9.8l5.9-.9L12 3.6Z"/></svg>
+                  </div>
+                  <p class="fb__t">Grup randevusu almak çok kolaydı, arkadaşların bilgisini bir kere girip bitirdim.</p>
+                  <div class="row__sub">Burak D. · 02 Kasım</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+      </div>
+    </main>
+
+    <!-- ============ DAR EKRAN ALT SEKMELERİ ============ -->
+    <nav class="tabbar">
+      <button type="button" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        Ana sayfa
+      </button>
+      <button type="button" data-nav="booking" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        Randevu al
+      </button>
+      <button type="button" data-nav="mine">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Randevularım
+      </button>
+      <button type="button" data-nav="panel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 11l2 2 4-4"/></svg>
+        Panel
+      </button>
+    </nav>
+
+  </div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const app = document.getElementById('app');
+  const stage = document.getElementById('stage');
+
+  /* ---------- Mockup kontrolleri ---------- */
+  function wireSeg(id, onPick){
+    const box = document.getElementById(id);
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      [...box.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      onPick(b);
+    });
+  }
+
+  wireSeg('segWidth', b => stage.style.setProperty('--stage-w', b.dataset.w + 'px'));
+  wireSeg('segVariant', b => app.dataset.variant = b.dataset.v);
+
+  const SCREENS = ['home','booking','mine','gallery','login','panel','devices','calendar','news','photos','feedback'];
+  const screenPick = document.getElementById('screenPick');
+
+  function showScreen(name){
+    if (!SCREENS.includes(name)) return;
+
+    SCREENS.forEach(s => { document.getElementById('screen-' + s).hidden = (s !== name); });
+
+    // Giris ekrani oturum acilmadan gorulen tek ekran: kenar cubugu,
+    // ust cubuk ve alt sekmeler o sayfada yok.
+    app.dataset.chrome = (name === 'login') ? 'off' : 'on';
+
+    document.querySelectorAll('[data-nav]').forEach(n => {
+      if (n.dataset.nav === name) n.setAttribute('aria-current', 'page');
+      else n.removeAttribute('aria-current');
+    });
+
+    screenPick.value = name;
+    stage.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }
+
+  screenPick.addEventListener('change', () => showScreen(screenPick.value));
+  document.querySelectorAll('[data-nav]').forEach(n => {
+    n.addEventListener('click', () => showScreen(n.dataset.nav));
+  });
+
+  /* Mockup'ta tiklanabilir kalsin diye: kucuk segmentler ve anahtarlar */
+  document.addEventListener('click', e => {
+    const segBtn = e.target.closest('.segsm button');
+    if (segBtn){
+      segBtn.closest('.segsm').querySelectorAll('button')
+        .forEach(b => b.setAttribute('aria-pressed', String(b === segBtn)));
+    }
+
+    const sw = e.target.closest('.switch');
+    if (sw){
+      const on = sw.getAttribute('aria-pressed') !== 'true';
+      sw.setAttribute('aria-pressed', String(on));
+      const hrow = sw.closest('.hrow');
+      if (hrow){
+        hrow.classList.toggle('hrow--off', !on);
+        hrow.querySelector('.hrow__s').firstChild.textContent = on ? 'Açık ' : 'Kapalı ';
+      }
+    }
+  });
+
+  /* ---------- Gün şeridi ---------- */
+  const DOW = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+  const MON = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  const base = new Date(2026, 10, 5);        // 05 Kasım 2026, Perşembe
+  const load = ['ok','ok','tight','ok','full','tight','ok'];
+
+  const MONFULL = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const DAYFULL = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  let activeDate = base;
+
+  const strip = document.getElementById('dayStrip');
+  for (let i = 0; i < 7; i++){
+    const d = new Date(base); d.setDate(base.getDate() + i);
+
+    // Ust satir: bugun icin "BUGÜN", ayin 1'i icin ay kisaltmasi
+    // (ay degisimi serit icinde boylece kendini belli ediyor),
+    // digerlerinde gunun adi.
+    const markToday = i === 0;
+    const markMonth = d.getDate() === 1;
+    const top = markToday ? 'Bugün' : markMonth ? MON[d.getMonth()] : DOW[d.getDay()];
+
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'day';
+    b.setAttribute('aria-pressed', String(i === 0));
+    b.setAttribute('aria-label',
+      d.getDate() + ' ' + MONFULL[d.getMonth()] + ' ' + DAYFULL[d.getDay()] +
+      (load[i] === 'full' ? ', dolu' : load[i] === 'tight' ? ', az yer var' : ', yer var'));
+    b.innerHTML =
+      '<span class="day__dow' + (markToday || markMonth ? ' day__dow--mark' : '') + '">' + top + '</span>' +
+      '<span class="day__num">' + String(d.getDate()).padStart(2,'0') + '</span>' +
+      '<span class="day__bar' + (load[i] === 'tight' ? ' day__bar--tight' : load[i] === 'full' ? ' day__bar--full' : '') + '"></span>';
+
+    b.addEventListener('click', () => {
+      strip.querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      activeDate = d;
+      document.querySelector('.console__title').textContent =
+        String(d.getDate()).padStart(2,'0') + ' ' + MONFULL[d.getMonth()] + ' ' + DAYFULL[d.getDay()];
+      selection = [];
+      renderSlots();
+      renderSummary();
+    });
+    strip.appendChild(b);
+  }
+
+  /* ---------- Saat ızgarası ---------- */
+  // Merkez 24 saat acik. Mock'ta "su an" 13.40 kabul edildi:
+  // 00-13 arasi gecmis, gerisi secilebilir.
+  const TOTAL = 10;
+  const BUSY  = [0,0,0,0,0,0,0,1,2,3,4,2,5,6,4,7,8,9,10,9,6,3,2,1];
+  const NOW_H = 14;
+
+  let selection = [];          // secili saatlerin listesi
+  let persons   = 1;
+
+  const grid = document.getElementById('slotGrid');
+
+  function required(){ return Math.max(1, Math.ceil(persons / (deviceType === 'pc' ? 1 : 2))); }
+
+  function renderSlots(){
+    const need = required();
+    grid.innerHTML = '';
+
+    for (let h = 0; h < 24; h++){
+      const busy = deviceType === 'pc' ? BUSY[h] : (BUSY[h] > 6 ? 1 : 0);
+      const total = deviceType === 'pc' ? TOTAL : 1;
+      const free = total - busy;
+      const past = h < NOW_H;
+      const can  = !past && free >= need;
+
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slot';
+      b.disabled = !can;
+      b.setAttribute('aria-pressed', String(selection.includes(h)));
+      b.setAttribute('aria-label',
+        String(h).padStart(2,'0') + '.00 – ' + String((h+1)%24).padStart(2,'0') + '.00, ' +
+        free + ' cihaz boş' + (can ? '' : ' (seçilemez)'));
+
+      const pct = Math.round(busy / total * 100);
+      const tone = free === 0 ? ' slot__meter--full' : free < need + 2 ? ' slot__meter--tight' : '';
+      const isStart = selection.length > 1 && h === Math.min(...selection);
+      const isEnd   = selection.length > 1 && h === Math.max(...selection);
+
+      b.innerHTML =
+        (isStart ? '<span class="slot__edge">Baş</span>' : isEnd ? '<span class="slot__edge">Bit</span>' : '') +
+        '<span class="slot__time">' + String(h).padStart(2,'0') + '–' + String((h+1)%24).padStart(2,'0') + '</span>' +
+        '<span class="slot__meter' + tone + '"><i style="width:' + pct + '%"></i></span>' +
+        '<span class="slot__count">' + busy + '/' + total + '</span>';
+
+      b.addEventListener('click', () => pick(h));
+      grid.appendChild(b);
+    }
+
+    // Ertesi gune tasan saatler icin ayirici (24 saat acik merkez)
+    const br = document.createElement('div');
+    br.className = 'daybreak';
+    br.textContent = '06 Kasım Cuma — ertesi gün';
+    grid.appendChild(br);
+
+    for (let h = 0; h < 5; h++){
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'slot';
+      b.setAttribute('aria-pressed','false');
+      b.innerHTML =
+        '<span class="slot__time">' + String(h).padStart(2,'0') + '–' + String(h+1).padStart(2,'0') + '</span>' +
+        '<span class="slot__meter"><i style="width:0%"></i></span>' +
+        '<span class="slot__count">0/' + (deviceType === 'pc' ? 10 : 1) + '</span>';
+      grid.appendChild(b);
+    }
+  }
+
+  function pick(h){
+    if (selection.length === 0 || selection.length > 1) selection = [h];
+    else if (selection[0] === h) selection = [];
+    else {
+      const a = Math.min(selection[0], h), z = Math.max(selection[0], h);
+      selection = [];
+      for (let i = a; i <= z && selection.length < 6; i++) selection.push(i);
+    }
+    renderSlots();
+    renderSummary();
+  }
+
+  /* ---------- Yanındakiler ----------
+     Ilk kisi kullanicinin kendisi: profilden geliyor, form yok.
+     Geri kalanlar icin ad/soyad/bolum/no/telefon isteniyor.
+     Girilen degerler party[] icinde tutuluyor; kutular yalnizca
+     kisi SAYISI degisince yeniden kuruluyor, yazarken degil —
+     yoksa her harfte odak kaybolurdu. */
+  const FIELDS = [
+    ['first','Ad','Mehmet'],
+    ['last','Soyad','Yıldız'],
+    ['dept','Bölüm','Bilgisayar Mühendisliği'],
+    ['no','Öğrenci no','2101090045'],
+    ['phone','Telefon','05xx xxx xx xx'],
+  ];
+  const ME = { name:'Aydın Şahin', dept:'Bilgisayar Mühendisliği', no:'2101090045' };
+
+  const partyStep  = document.getElementById('partyStep');
+  const partyBox   = document.getElementById('party');
+  const partyCount = document.getElementById('partyCount');
+
+  let party = [];
+  let partyBuiltFor = -1;
+
+  const personDone = i => FIELDS.every(([k]) => (party[i] && party[i][k] || '').length > 1);
+  const partyAllDone = () => party.every((_, i) => personDone(i));
+
+  function updatePartyCount(){
+    if (party.length === 0){ partyCount.textContent = ''; return; }
+    const done = party.filter((_, i) => personDone(i)).length;
+    partyCount.textContent = done + '/' + party.length + ' tamam';
+  }
+
+  function paintHead(el, i){
+    const p = party[i] || {};
+    const full = [p.first, p.last].filter(Boolean).join(' ');
+    el.querySelector('.person__name').textContent = full || ((i + 2) + '. kişi');
+    el.querySelector('.person__sub').textContent  =
+      [p.dept, p.no].filter(Boolean).join(' · ') || 'Bilgileri gir';
+    const flag = el.querySelector('.person__flag');
+    flag.textContent = personDone(i) ? 'Tamam' : 'Eksik';
+    flag.classList.toggle('person__flag--ok', personDone(i));
+  }
+
+  function buildParty(){
+    const need = Math.max(0, persons - 1);
+
+    party.length = need;
+    for (let i = 0; i < need; i++) if (!party[i]) party[i] = {};
+
+    partyStep.hidden = need === 0;
+    if (need === 0){ partyBuiltFor = 0; updatePartyCount(); return; }
+    if (partyBuiltFor === need){ updatePartyCount(); return; }
+    partyBuiltFor = need;
+
+    partyBox.innerHTML = '';
+
+    const self = document.createElement('div');
+    self.className = 'person person--self';
+    self.innerHTML =
+      '<div class="person__head">' +
+        '<span class="person__no">1</span>' +
+        '<span class="person__id"><span class="person__name">' + ME.name + '</span>' +
+        '<span class="person__sub">' + ME.dept + ' · ' + ME.no + '</span></span>' +
+        '<span class="person__flag person__flag--quiet">Sen · profilinden</span>' +
+      '</div>';
+    partyBox.appendChild(self);
+
+    for (let i = 0; i < need; i++){
+      const el = document.createElement('div');
+      el.className = 'person';
+      el.dataset.i = i;
+      const pid = 'ppanel' + i;
+
+      el.innerHTML =
+        '<button class="person__head" type="button" aria-expanded="false" aria-controls="' + pid + '">' +
+          '<span class="person__no">' + (i + 2) + '</span>' +
+          '<span class="person__id"><span class="person__name"></span><span class="person__sub"></span></span>' +
+          '<span class="person__flag"></span>' +
+          '<svg class="person__chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="person__panel" id="' + pid + '"><div class="person__panelin"><div class="fields">' +
+          FIELDS.map(([k, label, ph]) =>
+            '<div class="field' + (k === 'phone' ? ' field--wide' : '') + '">' +
+              '<label for="p' + i + k + '">' + label + '</label>' +
+              '<input id="p' + i + k + '" data-k="' + k + '" type="text" placeholder="' + ph + '"' +
+              (k === 'phone' ? ' inputmode="tel"' : '') + '>' +
+            '</div>').join('') +
+          '<div class="person__foot"><button class="btn-step" type="button" data-next>' +
+            (i === need - 1 ? 'Bitti' : 'Sonraki kişi') +
+          '</button></div>' +
+        '</div></div></div>';
+
+      el.querySelectorAll('input').forEach(inp => {
+        inp.value = party[i][inp.dataset.k] || '';
+        inp.addEventListener('input', () => {
+          party[i][inp.dataset.k] = inp.value.trim();
+          paintHead(el, i);
+          updatePartyCount();
+          renderSummary();
+        });
+      });
+
+      el.querySelector('.person__head').addEventListener('click', () => togglePerson(i));
+      el.querySelector('[data-next]').addEventListener('click', () => openPerson(i + 1 < need ? i + 1 : -1));
+
+      paintHead(el, i);
+      partyBox.appendChild(el);
+    }
+
+    // Acilista ilk eksik kisi acik gelsin; hepsi tamamsa liste kapali
+    // kalsin - o zaman kartlar sadece bir ozet listesi oluyor.
+    openIndex = party.findIndex((_, i) => !personDone(i));
+    paintOpen();
+    updatePartyCount();
+  }
+
+  /* Akordeon: ayni anda tek kart acik. Siradakine gecince onceki
+     kendiliginden kapaniyor; mobilde ekran bir forma bogulmuyor. */
+  let openIndex = -1;
+
+  function paintOpen(){
+    partyBox.querySelectorAll('.person[data-i]').forEach(el => {
+      const on = Number(el.dataset.i) === openIndex;
+      el.classList.toggle('person--open', on);
+      el.querySelector('.person__head').setAttribute('aria-expanded', String(on));
+    });
+  }
+
+  function openPerson(i){
+    openIndex = i;
+    paintOpen();
+    if (i < 0) return;
+
+    const el = partyBox.querySelector('.person[data-i="' + i + '"]');
+    const soft = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    el.querySelector('input').focus({ preventScroll: true });
+    setTimeout(() => el.scrollIntoView({ behavior: soft ? 'smooth' : 'auto', block: 'nearest' }), 80);
+  }
+
+  // Basliga tekrar dokunmak kapatiyor
+  function togglePerson(i){ openPerson(openIndex === i ? -1 : i); }
+
+  /* ---------- Kural onayı + gönderim ---------- */
+  const bar = document.getElementById('submitbar');
+  const consent = document.getElementById('consent');
+  const consentBox = document.getElementById('consentBox');
+
+  consentBox.addEventListener('change', () => {
+    consent.classList.toggle('consent--done', consentBox.checked);
+    renderSummary();
+  });
+
+  function renderSummary(){
+    const has = selection.length > 0;
+
+    // Eksik ne varsa onu soyluyoruz; dugme sadece hepsi tamamken aciliyor.
+    let todo = null;
+    if (!partyAllDone())        todo = 'Yanındakilerin bilgilerini tamamla';
+    else if (!consentBox.checked) todo = 'Göndermek için yukarıdaki kuralı onayla';
+
+    const ready = has && !todo;
+    let left;
+
+    if (!has){
+      left = '<div class="submitbar__todo">Başlangıç saatine, sonra bitiş saatine dokun</div>';
+    } else {
+      const a = Math.min(...selection), z = (Math.max(...selection) + 1) % 24;
+      const dd = String(activeDate.getDate()).padStart(2,'0') + '.' +
+                 String(activeDate.getMonth() + 1).padStart(2,'0') + '.' + activeDate.getFullYear();
+      const meta = todo
+        ? '<div class="submitbar__meta submitbar__meta--todo">' + todo + '</div>'
+        : '<div class="submitbar__meta">' + selection.length + ' saat · ' + required() + ' cihaz · ' + persons + ' kişi</div>';
+      left = '<div>' +
+               '<div class="submitbar__range">' + dd + ' · ' + String(a).padStart(2,'0') + '.00 – ' + String(z).padStart(2,'0') + '.00</div>' +
+               meta +
+             '</div>';
+    }
+
+    bar.innerHTML = left +
+      '<div class="submitbar__actions">' +
+        (has ? '<button class="btn-ghost" type="button" id="clearSel">Seçimi temizle</button>' : '') +
+        '<button class="btn-primary" type="button"' + (ready ? '' : ' disabled') + '>Talebi gönder</button>' +
+      '</div>';
+
+    const clr = document.getElementById('clearSel');
+    if (clr) clr.addEventListener('click', () => { selection = []; renderSlots(); renderSummary(); });
+  }
+
+  /* ---------- Cihaz türü ---------- */
+  let deviceType = 'pc';
+  document.getElementById('deviceGroup').addEventListener('click', e => {
+    const b = e.target.closest('.device');
+    if (!b) return;
+    document.querySelectorAll('.device').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    deviceType = b.dataset.device;
+    selection = [];
+    renderSlots(); renderSummary(); renderPeople();
+  });
+
+  /* ---------- Kişi sayısı ---------- */
+  const pVal = document.getElementById('pVal');
+  const pNote = document.getElementById('pNote');
+  const pMinus = document.getElementById('pMinus');
+  const pPlus = document.getElementById('pPlus');
+
+  function renderPeople(){
+    const max = deviceType === 'pc' ? 10 : 4;
+    persons = Math.min(persons, max);
+    pVal.textContent = persons + ' kişi';
+    pMinus.disabled = persons <= 1;
+    pPlus.disabled = persons >= max;
+    pNote.innerHTML = '<b>' + required() +
+      (deviceType === 'pc' ? ' bilgisayar' : ' konsol') + '</b> gerekiyor';
+    buildParty();
+  }
+
+  pMinus.addEventListener('click', () => { persons = Math.max(1, persons - 1); selection = []; renderPeople(); renderSlots(); renderSummary(); });
+  pPlus .addEventListener('click', () => { persons = persons + 1; selection = []; renderPeople(); renderSlots(); renderSummary(); });
+
+  /* ---------- Filtre / chip ---------- */
+  document.querySelectorAll('.filters').forEach(box => {
+    box.addEventListener('click', e => {
+      const c = e.target.closest('.chip');
+      if (!c) return;
+      box.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', String(x === c)));
+    });
+  });
+
+  stage.style.setProperty('--stage-w', '1240px');
+  renderPeople();
+  renderSlots();
+  renderSummary();
+})();
+</script>
+</body>
+</html>

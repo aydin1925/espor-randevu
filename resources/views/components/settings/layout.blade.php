@@ -1,20 +1,37 @@
-<div class="flex items-start max-md:flex-col">
-    <div class="me-10 w-full pb-4 md:w-[220px]">
-        <flux:navlist aria-label="{{ __('Settings') }}">
-            <flux:navlist.item :href="route('profile.edit')" wire:navigate>{{ __('Profile') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('security.edit')" wire:navigate>{{ __('Security') }}</flux:navlist.item>
-            <flux:navlist.item :href="route('appearance.edit')" wire:navigate>{{ __('Appearance') }}</flux:navlist.item>
-        </flux:navlist>
+{{--
+    Ayarlar kabugu: sayfa basligi, sekmeler ve icerik kolonu.
+    Uc ayar sayfasi da bunun icinden geciyor.
+
+    Onceki surumde sayfanin icinde 220px'lik ikinci bir dikey menu
+    vardi. Solda zaten uygulamanin menusu duruyor; ikinci bir dikey
+    menu hem 1366px'lik ekranda yer yiyordu hem de "hangi menudeyim"
+    sorusunu dogurdu. Uc kardes sayfadan biri acik: sekme.
+--}}
+<div class="esp flex flex-col gap-6">
+
+    <div>
+        <h1 class="font-display text-3xl font-bold text-navy-900 dark:text-white">{{ __('Settings') }}</h1>
+        <p class="mt-1 max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
+            {{ __('Manage your profile and account settings') }}
+        </p>
     </div>
 
-    <flux:separator class="md:hidden" />
+    <nav class="tabs" aria-label="{{ __('Settings') }}">
+        @foreach ([
+            ['profile.edit', __('Profile')],
+            ['security.edit', __('Security')],
+            ['appearance.edit', __('Appearance')],
+        ] as [$route, $label])
+            <a
+                href="{{ route($route) }}"
+                class="tab"
+                wire:navigate
+                @if (request()->routeIs($route)) aria-current="page" @endif
+            >{{ $label }}</a>
+        @endforeach
+    </nav>
 
-    <div class="flex-1 self-stretch max-md:pt-6">
-        <flux:heading>{{ $heading ?? '' }}</flux:heading>
-        <flux:subheading>{{ $subheading ?? '' }}</flux:subheading>
-
-        <div class="mt-5 w-full max-w-lg">
-            {{ $slot }}
-        </div>
+    <div class="flex max-w-2xl flex-col gap-6">
+        {{ $slot }}
     </div>
 </div>

@@ -35,6 +35,21 @@ return [
 
     /*
     |--------------------------------------------------------------------------
+    | Kullanim kurallari surumu
+    |--------------------------------------------------------------------------
+    |
+    | Randevu ekranindaki "cihazlarin ve alanin temizliginden sorumluyum"
+    | onayinin surumu. Metin degisirse bu artirilir; hangi randevuda hangi
+    | surumun onaylandigi reservations.rules_version'da saklanir.
+    |
+    | Metnin kendisi: resources/views/partials/house-rules.blade.php
+    |
+    */
+
+    'rules_version' => env('RULES_VERSION', '1.0'),
+
+    /*
+    |--------------------------------------------------------------------------
     | Panelde bosta kalma zaman asimi (dakika)
     |--------------------------------------------------------------------------
     |

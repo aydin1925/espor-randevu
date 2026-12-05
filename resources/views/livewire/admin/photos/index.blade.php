@@ -1,11 +1,11 @@
-<div class="flex flex-col gap-6">
+<div class="esp flex flex-col gap-6">
 
     <div>
-        <flux:heading size="xl">Galeri</flux:heading>
-        <flux:text class="mt-1">
+        <h1 class="font-display text-3xl font-bold text-navy-900 dark:text-white">Galeri</h1>
+        <p class="mt-1 max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
             Merkezin fotoğrafları. Yüklenen görseller yeniden kodlanır; konum
             bilgisi gibi gömülü veriler silinir.
-        </flux:text>
+        </p>
     </div>
 
     @if ($message)
@@ -16,72 +16,81 @@
         <flux:callout variant="danger" icon="exclamation-triangle" :heading="$errorMessage" />
     @endif
 
-    <form wire:submit="save" class="flex flex-col gap-4 rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-        <flux:heading size="lg">Yeni fotoğraf</flux:heading>
+    <form wire:submit="save" class="panel max-w-2xl">
+        <div class="panel__head">
+            <h2 class="panel__title">Yeni fotoğraf</h2>
+            <span class="panel__note">En fazla 5 MB · JPG, PNG veya WEBP</span>
+        </div>
 
-        <flux:input type="file" wire:model="upload" label="Görsel" accept="image/jpeg,image/png,image/webp" />
+        <div class="fieldrow">
+            <flux:input type="file" wire:model="upload" label="Görsel" accept="image/jpeg,image/png,image/webp" />
 
-        <div wire:loading wire:target="upload" class="text-sm text-zinc-500">Yükleniyor...</div>
+            <div wire:loading wire:target="upload" class="panel__state">Yükleniyor...</div>
 
-        {{-- Onizleme yalnizca GERCEKTEN gorsel olan dosyalar icin.
-             Bu kontrol olmadan kullanici yanlislikla PDF secerse
-             temporaryUrl() istisna firlatir ve ekran dogrulama bile
-             calismadan kirilir. --}}
-        @if ($upload && str_starts_with((string) $upload->getMimeType(), 'image/'))
-            <img src="{{ $upload->temporaryUrl() }}" alt="Önizleme"
-                 class="max-h-48 w-auto rounded-lg border border-zinc-200 dark:border-zinc-700">
-        @endif
+            {{-- Onizleme yalnizca GERCEKTEN gorsel olan dosyalar icin.
+                 Bu kontrol olmadan kullanici yanlislikla PDF secerse
+                 temporaryUrl() istisna firlatir ve ekran dogrulama bile
+                 calismadan kirilir. --}}
+            @if ($upload && str_starts_with((string) $upload->getMimeType(), 'image/'))
+                <img src="{{ $upload->temporaryUrl() }}" alt="Önizleme"
+                     class="max-h-48 w-auto rounded-xl border border-zinc-200 dark:border-zinc-700">
+            @endif
 
-        <flux:input wire:model="caption" label="Açıklama (isteğe bağlı)" placeholder="Turnuva alanı" />
+            <flux:input wire:model="caption" label="Açıklama (isteğe bağlı)" placeholder="Turnuva alanı" />
+        </div>
 
-        <flux:text class="-mt-2 text-sm">En fazla 5 MB. JPG, PNG veya WEBP.</flux:text>
-
-        <div>
-            <flux:button type="submit" variant="primary" size="sm">Yükle</flux:button>
+        <div class="panel__foot">
+            <span class="panel__state">Fotoğraflar yüklendiği sırayla görünür, sırayı sonra değiştirebilirsin.</span>
+            <button type="submit" class="go">Yükle</button>
         </div>
     </form>
 
     @if ($photos->isNotEmpty())
-        <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="shots">
             @foreach ($photos as $photo)
-                <div class="overflow-hidden rounded-xl border border-zinc-200 dark:border-zinc-700">
-                    <img src="{{ $photo->url() }}" alt="{{ $photo->caption ?? 'Merkez fotoğrafı' }}"
-                         class="aspect-video w-full object-cover {{ $photo->is_active ? '' : 'opacity-40' }}">
+                <figure @class(['shot', 'shot--off' => ! $photo->is_active]) wire:key="photo-{{ $photo->id }}">
+                    <img src="{{ $photo->url() }}" alt="{{ $photo->caption ?? 'Merkez fotoğrafı' }}">
 
-                    <div class="flex flex-col gap-2 p-3">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="truncate text-sm">{{ $photo->caption ?? '—' }}</span>
+                    <div class="shot__b">
+                        <div class="shot__cap">
+                            <span>{{ $photo->caption ?? '—' }}</span>
 
-                            <flux:badge size="sm" :color="$photo->is_active ? 'green' : 'zinc'">
-                                {{ $photo->is_active ? 'Yayında' : 'Gizli' }}
-                            </flux:badge>
+                            <span class="status status--{{ $photo->is_active ? 'ok' : 'done' }}">
+                                <i></i> {{ $photo->is_active ? 'Yayında' : 'Gizli' }}
+                            </span>
                         </div>
 
-                        <div class="flex flex-wrap gap-1">
-                            <flux:button size="xs" variant="ghost" wire:click="move({{ $photo->id }}, -1)"
-                                         aria-label="Yukarı taşı" icon="arrow-up" />
+                        <div class="shot__act">
+                            <button type="button" class="iconbtn" wire:click="move({{ $photo->id }}, -1)"
+                                    aria-label="{{ $photo->caption ?? 'Fotoğrafı' }} yukarı taşı">
+                                <flux:icon.arrow-up />
+                            </button>
 
-                            <flux:button size="xs" variant="ghost" wire:click="move({{ $photo->id }}, 1)"
-                                         aria-label="Aşağı taşı" icon="arrow-down" />
+                            <button type="button" class="iconbtn" wire:click="move({{ $photo->id }}, 1)"
+                                    aria-label="{{ $photo->caption ?? 'Fotoğrafı' }} aşağı taşı">
+                                <flux:icon.arrow-down />
+                            </button>
 
-                            <flux:spacer />
+                            <span class="spacer"></span>
 
-                            <flux:button size="xs" variant="ghost" wire:click="toggle({{ $photo->id }})">
+                            <button type="button" class="btn-quiet" wire:click="toggle({{ $photo->id }})">
                                 {{ $photo->is_active ? 'Gizle' : 'Yayınla' }}
-                            </flux:button>
+                            </button>
 
-                            <flux:button size="xs" variant="ghost" wire:click="delete({{ $photo->id }})"
-                                         wire:confirm="Bu fotoğraf kalıcı olarak silinecek. Emin misin?">
+                            <button type="button" class="btn-no" wire:click="delete({{ $photo->id }})"
+                                    wire:confirm="Bu fotoğraf kalıcı olarak silinecek. Emin misin?">
                                 Sil
-                            </flux:button>
+                            </button>
                         </div>
                     </div>
-                </div>
+                </figure>
             @endforeach
         </div>
     @else
-        <div class="rounded-xl border border-dashed border-zinc-300 py-12 text-center dark:border-zinc-600">
-            <flux:text>Henüz fotoğraf yüklenmemiş.</flux:text>
+        <div class="empty">
+            <flux:icon.photo />
+            <b>Henüz fotoğraf yüklenmemiş</b>
+            Yüklediklerin öğrencilerin gördüğü galeri sayfasında görünür.
         </div>
     @endif
 </div>

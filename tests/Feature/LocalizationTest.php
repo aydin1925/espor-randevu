@@ -29,6 +29,10 @@ class LocalizationTest extends TestCase
         'Galeri',
         'Galeri yönetimi',
         'Geri bildirimler',
+        'Kullanıcılar',
+        'Sistem ayarları',
+        'Boş saatlerim',
+        'Nöbet çizelgesi',
         'Aydınlatma metni',
         'E-posta adresi',
     ];

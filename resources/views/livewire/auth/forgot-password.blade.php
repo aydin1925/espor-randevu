@@ -1,31 +1,34 @@
 <x-layouts::auth :title="__('Forgot password')">
-    <div class="flex flex-col gap-6">
-        <x-auth-header :title="__('Forgot password')" :description="__('Enter your email to receive a password reset link')" />
+    <x-auth-header
+        :title="__('Forgot password')"
+        :description="__('Enter your email to receive a password reset link')"
+    />
 
-        <!-- Session Status -->
-        <x-auth-session-status class="text-center" :status="session('status')" />
+    <x-auth-session-status :status="session('status')" />
 
-        <form method="POST" action="{{ route('password.email') }}" class="flex flex-col gap-6">
-            @csrf
+    <form method="POST" action="{{ route('password.email') }}" class="grid gap-5">
+        @csrf
 
-            <!-- Email Address -->
+        <div class="au__fields">
             <flux:input
                 name="email"
                 :label="__('Email address')"
                 type="email"
                 required
                 autofocus
-                placeholder="email@example.com"
+                :placeholder="config('espor.allowed_email_domains')
+                    ? 'ad.soyad@'.config('espor.allowed_email_domains')[0]
+                    : 'ornek@eposta.com'"
             />
-
-            <flux:button variant="primary" type="submit" class="w-full" data-test="email-password-reset-link-button">
-                {{ __('Email password reset link') }}
-            </flux:button>
-        </form>
-
-        <div class="space-x-1 rtl:space-x-reverse text-center text-sm text-zinc-400">
-            <span>{{ __('Or, return to') }}</span>
-            <flux:link :href="route('login')" wire:navigate>{{ __('log in') }}</flux:link>
         </div>
-    </div>
+
+        <button type="submit" class="go" data-test="email-password-reset-link-button">
+            {{ __('Email password reset link') }}
+        </button>
+    </form>
+
+    <p class="au__foot">
+        {{ __('Or, return to') }}
+        <a href="{{ route('login') }}" wire:navigate>{{ __('log in') }}</a>
+    </p>
 </x-layouts::auth>

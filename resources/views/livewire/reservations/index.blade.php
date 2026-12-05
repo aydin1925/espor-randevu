@@ -1,16 +1,14 @@
-<div class="flex flex-col gap-6">
+@php
+    use App\Enums\ReservationStatus;
+@endphp
 
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <flux:heading size="xl">Randevularım</flux:heading>
-            <flux:text class="mt-1">Taleplerin ve durumları.</flux:text>
-        </div>
+<div class="esp flex flex-col gap-6">
 
-        <flux:select wire:model.live="filter" class="max-w-48">
-            <flux:select.option value="upcoming">Yaklaşanlar</flux:select.option>
-            <flux:select.option value="past">Geçmiş</flux:select.option>
-            <flux:select.option value="all">Tümü</flux:select.option>
-        </flux:select>
+    <div>
+        <h1 class="font-display text-3xl font-bold text-navy-900 dark:text-white">Randevularım</h1>
+        <p class="mt-1 max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
+            Bekleyen taleplerini ve geçmişini buradan izle.
+        </p>
     </div>
 
     @if ($message)
@@ -21,94 +19,142 @@
         <flux:callout variant="danger" icon="exclamation-triangle" :heading="$errorMessage" />
     @endif
 
-    @forelse ($reservations as $reservation)
-        <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+    {{-- Filtreler. Acilir liste yerine cip: secenekler az ve hepsi
+         bir bakista gorunuyor, ayrica sayilar yanlarinda duruyor. --}}
+    <div class="chips" role="group" aria-label="Randevuları filtrele">
+        @foreach ([
+            ['upcoming', 'Yaklaşanlar', $counts['upcoming']],
+            ['past', 'Geçmiş', $counts['past']],
+            ['all', 'Tümü', $counts['all']],
+        ] as [$value, $label, $count])
+            <button
+                type="button"
+                class="chip"
+                wire:click="$set('filter', '{{ $value }}')"
+                aria-pressed="{{ $filter === $value ? 'true' : 'false' }}"
+            >
+                {{ $label }} <b>{{ $count }}</b>
+            </button>
+        @endforeach
+    </div>
 
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm text-zinc-500">#{{ $reservation->id }}</span>
-                        <flux:badge size="sm" :color="match ($reservation->status) {
-                            \App\Enums\ReservationStatus::Pending => 'amber',
-                            \App\Enums\ReservationStatus::Approved => 'green',
-                            \App\Enums\ReservationStatus::Rejected => 'red',
-                            default => 'zinc',
-                        }">{{ $reservation->status->label() }}</flux:badge>
+    <div class="cards">
+        @forelse ($reservations as $reservation)
+            @php
+                $status = $reservation->status;
+                $tone = match ($status) {
+                    ReservationStatus::Pending => 'pending',
+                    ReservationStatus::Approved => 'ok',
+                    ReservationStatus::Rejected, ReservationStatus::NoShow => 'no',
+                    default => 'done',
+                };
+                $canCancel = $cancellable[$reservation->id] ?? false;
+            @endphp
+
+            <article class="rcard" wire:key="rez-{{ $reservation->id }}">
+                <div class="rcard__top">
+                    <div @class(['datechip', 'datechip--done' => $status->isFinal()])>
+                        <span class="datechip__d">{{ $reservation->starts_at->format('d') }}</span>
+                        <span class="datechip__m">{{ $reservation->starts_at->translatedFormat('M') }}</span>
                     </div>
 
-                    <div class="mt-1 text-base font-medium">
-                        {{ $reservation->starts_at->format('d.m.Y H:i') }} – {{ $reservation->ends_at->format('H:i') }}
-                        <span class="text-sm font-normal text-zinc-500">
-                            · {{ $reservation->hourCount() }} saat
+                    <div class="rcard__body">
+                        <div class="rcard__time">
+                            {{ $reservation->starts_at->format('H.i') }} – {{ $reservation->ends_at->format('H.i') }}
+                            <span class="rcard__id">#{{ $reservation->id }}</span>
+                        </div>
+
+                        <div class="rcard__meta">
+                            <span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg>
+                                {{ $reservation->device_count }} {{ $reservation->device_type->label() }}
+                            </span>
+
+                            <span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/></svg>
+                                {{ $reservation->person_count }} kişi
+                            </span>
+
+                            <span>
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                                {{ $reservation->hourCount() }} saat
+                            </span>
+
+                            @if ($reservation->slots->isNotEmpty())
+                                <span class="tabular-nums">
+                                    {{ $reservation->slots->pluck('device.code')->unique()->sort()->implode(', ') }}
+                                </span>
+                            @endif
+                        </div>
+                    </div>
+
+                    <div class="rcard__side">
+                        <span class="status status--{{ $tone }}"><i></i> {{ $status->label() }}</span>
+
+                        <span class="ms-auto flex gap-2">
+                            @if ($reservation->canBeRated())
+                                <button type="button" class="btn-quiet" wire:click="startRating({{ $reservation->id }})">
+                                    Değerlendir
+                                </button>
+                            @endif
+
+                            @if ($canCancel)
+                                <button
+                                    type="button"
+                                    class="btn-quiet"
+                                    wire:click="cancel({{ $reservation->id }})"
+                                    wire:confirm="Bu randevuyu iptal etmek istediğine emin misin?"
+                                >
+                                    İptal et
+                                </button>
+                            @endif
                         </span>
                     </div>
+                </div>
 
-                    <div class="mt-1 text-sm text-zinc-500">
-                        {{ $reservation->device_count }} × {{ $reservation->device_type->label() }}
-                        · {{ $reservation->person_count }} kişi
-                        @if ($reservation->slots->isNotEmpty())
-                            · {{ $reservation->slots->pluck('device.code')->unique()->sort()->implode(', ') }}
+                {{-- Aciklama satirlari. Ret gerekcesi gizlenmiyor: ogrencinin
+                     en cok merak ettigi sey o. --}}
+                @if ($reservation->reject_reason)
+                    <div class="note note--warn">
+                        <b>Ret gerekçesi:</b> {{ $reservation->reject_reason }}
+                    </div>
+                @endif
+
+                @if ($status === ReservationStatus::Pending)
+                    <div class="note">
+                        Yönetici onayı bekleniyor.
+                        @if ($reservation->expires_at)
+                            Karara bağlanmazsa <b>{{ $reservation->expires_at->format('d.m.Y H:i') }}</b>
+                            itibarıyla kendiliğinden düşecek.
                         @endif
                     </div>
-                </div>
+                @endif
 
-                <div class="flex gap-2">
-                    @if ($reservation->canBeRated())
-                        <flux:button size="sm" variant="primary" wire:click="startRating({{ $reservation->id }})">
-                            Değerlendir
-                        </flux:button>
-                    @endif
+                @if ($reservation->people->isNotEmpty())
+                    <div class="note">
+                        <b>Yanındakiler:</b>
+                        {{ $reservation->people->map(fn ($person) => $person->fullName())->implode(', ') }}
+                    </div>
+                @endif
 
-                    @if ($cancellable[$reservation->id] ?? false)
-                        <flux:button
-                            size="sm"
-                            variant="ghost"
-                            wire:click="cancel({{ $reservation->id }})"
-                            wire:confirm="Bu randevuyu iptal etmek istediğine emin misin?"
-                        >
-                            İptal et
-                        </flux:button>
-                    @endif
-                </div>
+                @if (! $canCancel && $status === ReservationStatus::Approved)
+                    <div class="note">
+                        Randevuya {{ $deadlineHours }} saatten az kaldığı için iptal edilemiyor.
+                        Gelemeyeceksen merkezle iletişime geç.
+                    </div>
+                @endif
+            </article>
+        @empty
+            <div class="empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                <b>{{ $filter === 'past' ? 'Geçmiş randevun yok' : 'Burada henüz bir randevu yok' }}</b>
+                <span>Cihazını seç, saatini işaretle, talebini gönder.</span>
+                <a class="btn-primary mt-2 inline-block" href="{{ route('reservations.create') }}" wire:navigate>
+                    Randevu al
+                </a>
             </div>
-
-            @if ($reservation->status === \App\Enums\ReservationStatus::Pending)
-                <div class="mt-3 border-t border-zinc-200 pt-3 text-sm text-zinc-500 dark:border-zinc-700">
-                    Yönetici onayı bekleniyor.
-                    @if ($reservation->expires_at)
-                        Karara bağlanmazsa {{ $reservation->expires_at->format('d.m.Y H:i') }} itibarıyla düşecek.
-                    @endif
-                </div>
-            @endif
-
-            @if ($reservation->reject_reason)
-                <div class="mt-3 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-700">
-                    <span class="text-zinc-500">Ret gerekçesi:</span> {{ $reservation->reject_reason }}
-                </div>
-            @endif
-
-            @if ($reservation->people->isNotEmpty())
-                <div class="mt-3 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-700">
-                    <span class="text-zinc-500">Yanındakiler:</span>
-                    {{ $reservation->people->map(fn ($person) => $person->fullName())->implode(', ') }}
-                </div>
-            @endif
-
-            @if (! ($cancellable[$reservation->id] ?? false) && $reservation->status === \App\Enums\ReservationStatus::Approved)
-                <div class="mt-3 border-t border-zinc-200 pt-3 text-sm text-zinc-500 dark:border-zinc-700">
-                    Randevuya {{ $deadlineHours }} saatten az kaldığı için iptal edilemiyor.
-                    Gelemeyeceksen merkezle iletişime geç.
-                </div>
-            @endif
-        </div>
-    @empty
-        <div class="rounded-xl border border-dashed border-zinc-300 py-12 text-center dark:border-zinc-600">
-            <flux:text>Burada henüz bir randevu yok.</flux:text>
-            <flux:button variant="primary" size="sm" class="mt-4" :href="route('reservations.create')" wire:navigate>
-                Randevu al
-            </flux:button>
-        </div>
-    @endforelse
+        @endforelse
+    </div>
 
     @if ($reservations->hasPages())
         <flux:pagination :paginator="$reservations" />

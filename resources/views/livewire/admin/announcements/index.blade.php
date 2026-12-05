@@ -1,58 +1,71 @@
-<div class="flex flex-col gap-6">
+<div class="esp flex flex-col gap-6">
 
     <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-            <flux:heading size="xl">Duyurular</flux:heading>
-            <flux:text class="mt-1">
+            <h1 class="font-display text-3xl font-bold text-navy-900 dark:text-white">Duyurular</h1>
+            <p class="mt-1 max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
                 Öğrencilere ana sayfada ve randevu ekranında gösterilir.
-            </flux:text>
+            </p>
         </div>
 
-        <flux:button variant="primary" size="sm" wire:click="create">Yeni duyuru</flux:button>
+        <button type="button" class="btn-primary" wire:click="create">Yeni duyuru</button>
     </div>
 
     @if ($message)
         <flux:callout variant="success" icon="check-circle" :heading="$message" />
     @endif
 
-    @forelse ($announcements as $announcement)
-        <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-base font-medium">{{ $announcement->title }}</span>
-
-                        <flux:badge size="sm" :color="$announcement->is_active ? 'green' : 'zinc'">
-                            {{ $announcement->publishState() }}
-                        </flux:badge>
-                    </div>
-
-                    <p class="mt-2 text-sm whitespace-pre-line text-zinc-600 dark:text-zinc-300">{{ $announcement->body }}</p>
-
-                    <div class="mt-2 text-xs text-zinc-500">
-                        {{ $announcement->created_at->format('d.m.Y H:i') }}
-                        @if ($announcement->createdBy)
-                            · {{ $announcement->createdBy->name }}
-                        @endif
-                    </div>
-                </div>
-
-                <div class="flex gap-2">
-                    <flux:button size="sm" variant="ghost" wire:click="edit({{ $announcement->id }})">
-                        Düzenle
-                    </flux:button>
-
-                    <flux:button size="sm" variant="ghost" wire:click="toggle({{ $announcement->id }})">
-                        {{ $announcement->is_active ? 'Yayından kaldır' : 'Yayına al' }}
-                    </flux:button>
-                </div>
+    @if ($announcements->isNotEmpty())
+        {{-- Tek panel, satirlar. Onceden her duyuru ayri cerceveli bir
+             kutuydu ve sayfa kutu yigini gibi duruyordu. Nokta yayinda
+             olup olmadigini soyluyor; rozet yerine durum cumlesi alt
+             satirda, cunku "25.10 tarihine kadar yayinda" bir rozete
+             sigmiyor. --}}
+        <div class="panel">
+            <div class="panel__head">
+                <h2 class="panel__title">Tüm duyurular</h2>
+                <span class="panel__note">{{ $announcements->count() }} kayıt</span>
             </div>
+
+            @foreach ($announcements as $announcement)
+                <div class="ann" wire:key="ann-{{ $announcement->id }}">
+                    <span @class(['ann__dot', 'ann__dot--off' => ! $announcement->is_active])></span>
+
+                    <div class="ann__body">
+                        <div class="ann__head">
+                            <span class="ann__t">{{ $announcement->title }}</span>
+
+                            <div class="ann__act">
+                                <button type="button" class="btn-quiet" wire:click="edit({{ $announcement->id }})">
+                                    Düzenle
+                                </button>
+
+                                <button type="button" class="btn-quiet" wire:click="toggle({{ $announcement->id }})">
+                                    {{ $announcement->is_active ? 'Yayından kaldır' : 'Yayına al' }}
+                                </button>
+                            </div>
+                        </div>
+
+                        <p class="ann__b">{{ $announcement->body }}</p>
+
+                        <div class="ann__meta">
+                            {{ $announcement->publishState() }}
+                            · {{ $announcement->created_at->format('d.m.Y H:i') }}
+                            @if ($announcement->createdBy)
+                                · {{ $announcement->createdBy->name }}
+                            @endif
+                        </div>
+                    </div>
+                </div>
+            @endforeach
         </div>
-    @empty
-        <div class="rounded-xl border border-dashed border-zinc-300 py-12 text-center dark:border-zinc-600">
-            <flux:text>Henüz duyuru yok.</flux:text>
+    @else
+        <div class="empty">
+            <flux:icon.megaphone />
+            <b>Henüz duyuru yok</b>
+            Merkez kapanacağında veya bir turnuva olduğunda buradan duyur.
         </div>
-    @endforelse
+    @endif
 
     <flux:modal name="announcement-form" class="md:w-[32rem]">
         <form wire:submit="save" class="space-y-5">

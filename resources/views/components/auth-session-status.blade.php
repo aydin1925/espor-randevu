@@ -1,9 +1,13 @@
+{{--
+    "Sifirlama baglantisi gonderildi" gibi oturum mesajlari.
+    Yesil: olumlu bir sey oldu, kullanicinin yapacagi bir sey yok.
+--}}
 @props([
     'status',
 ])
 
-@if ($status)
-    <div {{ $attributes->merge(['class' => 'font-medium text-sm text-green-600']) }}>
+@if (filled($status))
+    <div {{ $attributes->merge(['class' => 'au__note au__note--ok']) }}>
         {{ $status }}
     </div>
 @endif

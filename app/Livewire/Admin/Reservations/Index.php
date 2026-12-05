@@ -4,6 +4,7 @@ namespace App\Livewire\Admin\Reservations;
 
 use App\Enums\ReservationStatus;
 use App\Exceptions\ReservationException;
+use App\Models\Device;
 use App\Models\Reservation;
 use App\Services\ReservationService;
 use Flux\Flux;
@@ -121,9 +122,22 @@ class Index extends Component
             $query->pending();
         }
 
+        $pendingCount = Reservation::pending()->count();
+
         return view('livewire.admin.reservations.index', [
             'reservations' => $query->paginate(15),
-            'pendingCount' => Reservation::pending()->count(),
+            'pendingCount' => $pendingCount,
+            'allCount' => Reservation::count(),
+            // Bugun merkeze kac onayli randevu var. Tarih karsilastirmasi
+            // whereDate ile: duz esitlik surucuye gore sessizce bos doner.
+            'todayCount' => Reservation::query()
+                ->where('status', ReservationStatus::Approved)
+                ->whereDate('starts_at', now()->toDateString())
+                ->count(),
+            // Randevuya kapali cihaz sayisi (bakimda + pasif). Doluluk
+            // yuzdesi bilerek yok: durust bir doluluk hesabi acik saat x
+            // cihaz uzerinden yapilmali, tek sayiya sigdirinca yaniltir.
+            'offlineDevices' => Device::count() - Device::bookable()->count(),
             'statuses' => ReservationStatus::class,
         ]);
     }

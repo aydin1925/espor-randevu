@@ -1,0 +1,1185 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HRÜ Espor Merkezi — Tasarım v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===========================================================
+   HRÜ Espor Merkezi — tasarim v2
+
+   v1'den DEGISMEYEN: palet (lacivert/gold/murekkep), tipografi
+   (Archivo + Instrument Sans), acik tema.
+
+   v1'den DEGISEN uc sey:
+   1) Saat izgarasi -> gunun silueti. Her saat dikey bir sutun,
+      doluluk alttan doluyor; gun dort bloga ayriliyor.
+   2) Tek kolon -> genis ekranda iki kolon. Sag kolon yapiskan
+      "Seçimin" paneli; hem bosluk doluyor hem ozet hep gorunur.
+   3) Her sey ayni yuvarlaklikta cerceveli kutu degil. Cerceve
+      azaldi, yaricapa hiyerarsi geldi, kesik kose motifi eklendi.
+   =========================================================== */
+
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  --paper:#F2F5FA;
+  --surface:#FFFFFF;
+  --sunken:#EDF1F8;
+  --line:#E0E7F2;
+  --line-2:#C6D2E6;
+
+  --ink:#0D121D;
+  --ink-2:#4F5A70;
+  --ink-3:#8793A8;
+
+  --navy-950:#060F23;
+  --navy-900:#0B1B3A;
+  --navy-800:#122450;
+  --navy-700:#16305C;
+  --navy-600:#1E4080;
+  --navy-400:#5C7AAE;
+  --navy-100:#E3E9F4;
+  --navy-50:#F4F7FC;
+
+  --gold:#D4AF37;
+  --gold-hi:#F3D264;
+  --gold-deep:#A8821F;
+
+  --ok:#12805C;
+  --warn:#B07D08;
+  --full:#B3281D;
+
+  /* Yaricap HIYERARSISI: buyuk yuzey buyuk, kucuk parca kucuk.
+     v1'de hepsi 14px'ti ve bu "her sey ayni sey" hissi veriyordu. */
+  --r-xs:6px;
+  --r-sm:9px;
+  --r-md:14px;
+  --r-lg:22px;
+
+  --font-body:'Instrument Sans',ui-sans-serif,system-ui,sans-serif;
+  --font-display:'Archivo',var(--font-body);
+
+  /* Kesik kose motifi: kahraman kart ve ana dugme. Tek bir
+     bicim imzasi, her yere serpilmiyor. */
+  --notch:14px;
+}
+
+html,body{margin:0;padding:0}
+body{background:#141B2E;font-family:var(--font-body);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;cursor:pointer}
+a{color:inherit;text-decoration:none}
+
+/* ====================== MOCKUP SERIDI ====================== */
+.mock{
+  position:sticky;top:0;z-index:60;
+  display:flex;flex-wrap:wrap;align-items:center;gap:16px 26px;
+  padding:13px 20px;
+  background:var(--navy-950);
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+.mock__brand{
+  margin-right:auto;
+  font-family:var(--font-display);font-weight:700;font-size:12.5px;
+  letter-spacing:.16em;text-transform:uppercase;color:var(--gold);
+}
+.mock__label{font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:#7D89A6}
+.seg{display:flex;gap:2px;padding:3px;border-radius:999px;background:rgba(255,255,255,.07)}
+.seg button{
+  border:0;background:transparent;color:#B9C3D9;
+  padding:6px 14px;border-radius:999px;font-size:13px;font-weight:500;
+  transition:background .15s,color .15s;
+}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--navy-950);font-weight:600}
+.seg button:focus-visible{outline:2px solid var(--gold-hi);outline-offset:2px}
+
+.stagewrap{display:flex;justify-content:center;padding:26px 16px 60px}
+.stage{
+  width:min(var(--stage-w,1280px),100%);
+  overflow:hidden;border-radius:var(--r-lg);
+  background:var(--paper);
+  box-shadow:0 40px 90px -30px rgba(0,0,0,.6);
+}
+
+/* ====================== KABUK ====================== */
+.app{container-type:inline-size;container-name:app;background:var(--paper)}
+.shell{display:flex;min-height:760px}
+
+.rail{display:none}
+@container app (min-width:880px){
+  .rail{
+    display:flex;flex-direction:column;gap:2px;
+    flex:0 0 232px;width:232px;padding:20px 14px;
+    background:var(--surface);
+  }
+}
+.brand{display:flex;align-items:center;gap:11px;padding:4px 8px 20px}
+.brand__mark{
+  display:grid;place-items:center;flex:0 0 36px;width:36px;height:36px;
+  border-radius:11px;background:var(--navy-900);color:#fff;
+}
+.brand__name{font-family:var(--font-display);font-weight:700;font-size:14.5px;letter-spacing:-.01em;line-height:1.15}
+.brand__sub{font-size:11px;color:var(--ink-3);letter-spacing:.03em}
+
+.rail__head{padding:14px 10px 5px;font-size:10.5px;letter-spacing:.13em;text-transform:uppercase;color:var(--ink-3)}
+.navitem{
+  display:flex;align-items:center;gap:11px;width:100%;
+  padding:9px 11px;border:0;border-radius:var(--r-sm);
+  background:transparent;text-align:left;
+  font-size:14px;font-weight:500;color:var(--ink-2);
+  transition:background .14s,color .14s;
+}
+.navitem:hover{background:var(--navy-50);color:var(--ink)}
+.navitem[aria-current="page"]{background:var(--navy-900);color:#fff}
+.navitem[aria-current="page"] svg{color:var(--gold)}
+.navitem svg{flex:0 0 18px;width:18px;height:18px}
+.navitem__badge{margin-left:auto;padding:1px 7px;border-radius:999px;background:var(--gold);color:var(--navy-950);font-size:11px;font-weight:700}
+.rail__foot{margin-top:auto;padding-top:16px;border-top:1px solid var(--line)}
+
+.topbar{
+  position:sticky;top:0;z-index:20;
+  display:flex;align-items:center;gap:12px;
+  padding:13px 18px;background:var(--surface);
+  border-bottom:1px solid var(--line);
+}
+.tabbar{
+  position:sticky;bottom:0;z-index:30;
+  display:grid;grid-template-columns:repeat(4,1fr);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+  background:var(--surface);border-top:1px solid var(--line);
+}
+.tabbar button{
+  display:grid;justify-items:center;gap:4px;
+  padding:7px 2px;border:0;border-radius:var(--r-sm);
+  background:transparent;font-size:10.5px;font-weight:500;color:var(--ink-3);
+}
+.tabbar button svg{width:21px;height:21px}
+.tabbar button[aria-current="page"]{color:var(--navy-900);font-weight:600}
+@container app (min-width:880px){ .topbar,.tabbar{display:none} }
+
+.main{display:flex;flex-direction:column;flex:1;min-width:0}
+.content{flex:1;min-width:0;padding:22px 16px 28px}
+@container app (min-width:640px){ .content{padding:28px 26px 36px} }
+@container app (min-width:1080px){ .content{padding:34px 40px 44px} }
+
+.avatar{
+  display:grid;place-items:center;width:34px;height:34px;border-radius:50%;
+  background:var(--navy-100);color:var(--navy-700);
+  font-family:var(--font-display);font-weight:600;font-size:12.5px;
+}
+
+/* ====================== BASLIKLAR ====================== */
+.page-title{
+  margin:0;font-family:var(--font-display);font-weight:800;
+  font-size:clamp(25px,4.6cqi,38px);line-height:1.02;letter-spacing:-.034em;
+  color:var(--navy-900);
+}
+.page-sub{margin:8px 0 0;max-width:52ch;font-size:14.5px;line-height:1.55;color:var(--ink-2)}
+
+/* Bolum basligi: cerceveli kutu yerine ince bir ust cizgi.
+   v1'de her bolum bir kartti; sayfa kutu yigini gibi duruyordu. */
+.sec{margin-top:30px}
+.sec__head{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 14px;margin-bottom:12px}
+.sec__n{
+  display:grid;place-items:center;flex:0 0 22px;width:22px;height:22px;
+  border-radius:var(--r-xs);background:var(--navy-900);color:var(--gold);
+  font-family:var(--font-display);font-weight:700;font-size:12px;
+}
+.sec__t{margin:0;font-family:var(--font-display);font-weight:700;font-size:16px;letter-spacing:-.015em;color:var(--navy-900)}
+.sec__hint{margin-left:auto;font-size:12.5px;color:var(--ink-3)}
+
+/* ====================== IKI KOLON ======================
+   Genis ekranda sag kolon yapiskan ozet. v1'de her sey tek
+   kolondu ve 1100px'te sayfanin sagi bos kaliyordu. */
+.cols{display:grid;gap:22px;grid-template-columns:minmax(0,1fr);align-items:start}
+/* min-width:0 SART. Grid sutununun varsayilan alt siniri icerigin
+   min-content genisligi; gun seridi 7 x 54px = 414px istedigi icin
+   kolon 390px'lik ekranda kuculmuyor ve icerik kirpiliyordu. */
+.cols__main,.cols__side{min-width:0}
+.dayplan>*{min-width:0}
+@container app (min-width:1040px){
+  .cols{grid-template-columns:minmax(0,1fr) 316px;gap:28px}
+  .cols__side{position:sticky;top:24px}
+}
+
+/* ====================== CIHAZ SECIMI ====================== */
+.picks{display:grid;gap:10px;grid-template-columns:1fr}
+@container app (min-width:430px){ .picks{grid-template-columns:1fr 1fr} }
+
+.pick{
+  position:relative;display:flex;align-items:center;gap:13px;
+  padding:14px 16px;border:0;border-radius:var(--r-md);
+  background:var(--surface);text-align:left;color:var(--ink);
+  box-shadow:inset 0 0 0 1px var(--line);
+  transition:box-shadow .16s,background .16s,color .16s;
+}
+.pick:hover{box-shadow:inset 0 0 0 1px var(--navy-400)}
+.pick__icon{
+  display:grid;place-items:center;flex:0 0 40px;width:40px;height:40px;
+  border-radius:var(--r-sm);background:var(--sunken);color:var(--navy-700);
+  transition:background .16s,color .16s;
+}
+.pick__icon svg{width:21px;height:21px}
+.pick__name{display:block;font-family:var(--font-display);font-weight:700;font-size:15.5px;letter-spacing:-.01em}
+.pick__meta{display:block;margin-top:1px;font-size:12px;color:var(--ink-3)}
+.pick[aria-pressed="true"]{background:var(--navy-900);color:#fff;box-shadow:inset 0 0 0 1px var(--navy-900)}
+.pick[aria-pressed="true"] .pick__icon{background:rgba(255,255,255,.1);color:var(--gold)}
+.pick[aria-pressed="true"] .pick__meta{color:rgba(255,255,255,.6)}
+.pick[aria-pressed="true"]::after{
+  content:"";position:absolute;right:14px;top:50%;translate:0 -50%;
+  width:8px;height:8px;border-radius:50%;background:var(--gold);
+}
+
+.count{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;margin-top:10px}
+.stepper{display:inline-flex;align-items:center;gap:0;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.stepper button{
+  display:grid;place-items:center;width:38px;height:38px;
+  border:0;border-radius:999px;background:transparent;color:var(--navy-700);
+  transition:background .14s,color .14s;
+}
+.stepper button:hover:not(:disabled){background:var(--navy-900);color:#fff}
+.stepper button:disabled{opacity:.35;cursor:not-allowed}
+.stepper__val{
+  min-width:66px;text-align:center;
+  font-family:var(--font-display);font-weight:700;font-size:16px;
+  font-variant-numeric:tabular-nums;color:var(--navy-900);
+}
+.count__need{font-size:13px;color:var(--ink-2)}
+.count__need b{font-family:var(--font-display);font-weight:700;color:var(--navy-900)}
+
+/* ====================== GUN SERIDI ====================== */
+.days{
+  display:grid;grid-auto-flow:column;grid-auto-columns:minmax(54px,1fr);
+  gap:4px;overflow-x:auto;scrollbar-width:none;
+  padding:6px;border-radius:var(--r-md);background:var(--surface);
+  box-shadow:inset 0 0 0 1px var(--line);
+}
+.days::-webkit-scrollbar{display:none}
+.day{
+  position:relative;display:grid;justify-items:center;gap:6px;
+  padding:9px 4px;border:0;border-radius:var(--r-sm);background:transparent;
+  transition:background .15s;
+}
+.day:hover{background:var(--navy-50)}
+.day__dow{font-size:9.5px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3);line-height:1;white-space:nowrap}
+.day__dow--mark{color:var(--navy-700)}
+.day__num{font-family:var(--font-display);font-weight:700;font-size:19px;line-height:.9;letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--navy-900)}
+.day__bar{width:20px;height:3px;border-radius:999px;background:var(--ok)}
+.day__bar--tight{background:var(--warn)}
+.day__bar--full{background:var(--full)}
+.day[aria-pressed="true"]{background:var(--navy-900)}
+.day[aria-pressed="true"] .day__num{color:#fff}
+.day[aria-pressed="true"] .day__dow{color:rgba(255,255,255,.66)}
+
+
+/* ====================== SAAT KUTULARI ======================
+   v3: kutular geri geldi ama ici doldu.
+
+   v1'de kutu beyaz bir dikdortgendi, icinde kucuk bir cubuk vardi
+   ve hepsi ayni agirliktaydi - "basic" duran seydi o. Burada ayni
+   kutu yapisi uc sey kazandi:
+
+   1. DOLULUK PIM PIM: 10 bilgisayar varsa 10 kucuk segment. Soyut
+      bir yuzde degil, tek tek cihazlar. Urune ozgu bir detay.
+   2. KATMAN: izgara alani cukurda (koyu zemin), kutular onun
+      uzerinde duruyor. Duz beyaz uzerinde duz beyaz degil.
+   3. TIPOGRAFIK HIYERARSI: baslangic saati buyuk, bitis kucuk ve
+      soluk. 24 kutuda ayni agirlikta iki sayi gorsel gurultuydu.
+   Gecmis saatler cukur zemine gomuluyor - solmus kopya degil. */
+
+.board{
+  margin-top:12px;overflow:hidden;border-radius:var(--r-lg);
+  background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
+}
+.board__days{padding:10px 10px 0}
+.board__bar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;
+  padding:12px 14px 11px;
+}
+.board__date{
+  font-family:var(--font-display);font-weight:700;font-size:14px;
+  letter-spacing:-.015em;color:var(--navy-900);
+}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-left:auto;font-size:11px;color:var(--ink-3)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.legend i{display:block;width:14px;height:5px;border-radius:2px}
+
+/* Cukur izgara alani: kutular bir YUZEY uzerinde duruyor */
+.hrs{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  padding:13px;background:var(--sunken);
+  box-shadow:inset 0 1px 0 rgba(11,27,58,.07);
+}
+@container app (min-width:480px){ .hrs{grid-template-columns:repeat(4,minmax(0,1fr))} }
+@container app (min-width:700px){ .hrs{grid-template-columns:repeat(5,minmax(0,1fr))} }
+@container app (min-width:900px){ .hrs{grid-template-columns:repeat(6,minmax(0,1fr))} }
+
+.hr{
+  position:relative;display:grid;gap:8px;
+  padding:10px 11px 10px;border:0;border-radius:var(--r-md);
+  background:var(--surface);text-align:left;
+  box-shadow:0 1px 2px rgba(11,27,58,.07), inset 0 0 0 1px rgba(11,27,58,.05);
+  transition:transform .15s, box-shadow .15s, background .15s;
+}
+.hr__top{display:flex;align-items:center;gap:6px}
+.hr__h{
+  font-family:var(--font-display);font-weight:700;font-size:17px;line-height:1;
+  letter-spacing:-.035em;font-variant-numeric:tabular-nums;color:var(--navy-900);
+}
+.hr__h2{margin-left:1px;font-family:var(--font-body);font-size:11.5px;font-weight:500;letter-spacing:0;color:var(--ink-3)}
+.hr__now{
+  margin-left:auto;width:6px;height:6px;border-radius:50%;
+  background:var(--gold);box-shadow:0 0 0 3px rgba(212,175,55,.22);
+}
+
+/* Doluluk pimleri: her pim BIR cihaz */
+.hr__pips{display:grid;grid-auto-flow:column;gap:2px;height:5px}
+.hr__pips i{border-radius:1.5px;background:var(--navy-100);transition:background .2s}
+.hr__pips i.on{background:var(--ok)}
+.hr--tight .hr__pips i.on{background:var(--warn)}
+.hr--full .hr__pips i.on{background:var(--full)}
+.hr__c{font-size:10.5px;line-height:1;font-variant-numeric:tabular-nums;color:var(--ink-3)}
+
+.hr:hover:not(:disabled){
+  transform:translateY(-2px);
+  box-shadow:0 8px 18px -8px rgba(11,27,58,.3), inset 0 0 0 1.5px var(--navy-400);
+}
+
+/* Gecmis saat: cukur zemine gomuluyor, ayri bir kutu gibi durmuyor */
+.hr:disabled{
+  cursor:not-allowed;background:transparent;
+  box-shadow:inset 0 0 0 1px rgba(11,27,58,.07);
+}
+.hr:disabled .hr__h{color:var(--line-2)}
+.hr:disabled .hr__h2,.hr:disabled .hr__c{color:var(--line-2)}
+.hr:disabled .hr__pips i{background:rgba(11,27,58,.06)}
+.hr:disabled .hr__pips i.on{background:rgba(11,27,58,.13)}
+
+.hr[aria-pressed="true"]{
+  background:var(--navy-900);
+  box-shadow:0 10px 22px -10px rgba(11,27,58,.55), inset 0 0 0 1px var(--navy-900);
+}
+.hr[aria-pressed="true"] .hr__h{color:#fff}
+.hr[aria-pressed="true"] .hr__h2{color:rgba(255,255,255,.5)}
+.hr[aria-pressed="true"] .hr__c{color:rgba(255,255,255,.55)}
+.hr[aria-pressed="true"] .hr__pips i{background:rgba(255,255,255,.18)}
+.hr[aria-pressed="true"] .hr__pips i.on{background:var(--gold)}
+.hr[aria-pressed="true"]::after{
+  content:"";position:absolute;left:0;right:0;bottom:0;height:3px;
+  border-radius:0 0 var(--r-md) var(--r-md);background:var(--gold);
+}
+/* Rozet kutunun ICINDE: disarida dururken ustteki satira giriyordu.
+   Sayac sol altta oldugu icin sag alt bos. */
+.hr__edge{
+  position:absolute;right:9px;bottom:8px;z-index:2;
+  padding:2px 7px;border-radius:999px;background:var(--gold);color:var(--navy-950);
+  font-size:8.5px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;
+}
+
+.hrs__break{
+  grid-column:1/-1;display:flex;align-items:center;gap:10px;margin-top:4px;
+  font-family:var(--font-display);font-size:10.5px;font-weight:700;
+  letter-spacing:.1em;text-transform:uppercase;color:var(--navy-700);
+}
+.hrs__break::after{content:"";flex:1;height:1px;background:var(--line-2)}
+
+/* ====================== SAG KOLON: SECIMIN ====================== */
+.side{
+  overflow:hidden;border-radius:var(--r-lg);
+  background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);
+}
+.side__head{
+  padding:14px 16px;background:var(--navy-900);color:#fff;
+  font-family:var(--font-display);font-weight:700;font-size:13px;
+  letter-spacing:.1em;text-transform:uppercase;
+}
+.side__body{padding:16px}
+.side__range{
+  font-family:var(--font-display);font-weight:800;font-size:23px;line-height:1.1;
+  letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--navy-900);
+}
+.side__date{margin-top:3px;font-size:13px;color:var(--ink-2)}
+.side__empty{font-size:13.5px;line-height:1.55;color:var(--ink-3)}
+
+.facts{display:grid;gap:0;margin-top:14px}
+.fact{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:13px;color:var(--ink-2)}
+.fact:last-child{border-bottom:1px solid var(--line)}
+.fact svg{flex:0 0 15px;width:15px;height:15px;color:var(--ink-3)}
+.fact b{margin-left:auto;font-family:var(--font-display);font-weight:700;color:var(--navy-900);font-variant-numeric:tabular-nums}
+
+.rule{display:flex;align-items:flex-start;gap:11px;margin-top:14px;cursor:pointer}
+.rule__box{
+  appearance:none;display:grid;place-items:center;flex:0 0 21px;width:21px;height:21px;
+  margin:1px 0 0;border:1.5px solid var(--line-2);border-radius:var(--r-xs);
+  background:var(--surface);cursor:pointer;transition:background .14s,border-color .14s;
+}
+.rule__box:checked{background:var(--navy-900);border-color:var(--navy-900)}
+.rule__box:checked::after{content:"";width:9px;height:5px;border-left:2.2px solid #fff;border-bottom:2.2px solid #fff;transform:rotate(-45deg) translate(1px,-2px)}
+.rule__t{font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.rule__t b{display:block;margin-bottom:2px;font-weight:600;color:var(--navy-900)}
+
+/* Kesik koseli ana dugme: v2'nin bicim imzasi */
+.go{
+  width:100%;margin-top:14px;padding:14px 20px;border:0;
+  background:var(--navy-900);color:#fff;
+  font-family:var(--font-display);font-weight:700;font-size:15px;letter-spacing:-.01em;
+  clip-path:polygon(0 0, calc(100% - var(--notch)) 0, 100% var(--notch), 100% 100%, var(--notch) 100%, 0 calc(100% - var(--notch)));
+  transition:background .14s;
+}
+.go:hover:not(:disabled){background:var(--navy-700)}
+.go:disabled{background:var(--navy-100);color:var(--ink-3);cursor:not-allowed}
+.go__todo{margin-top:8px;font-size:12px;line-height:1.45;color:var(--warn);text-align:center}
+
+/* Dar ekranda ozet asagi iner, dugme yapiskan olur */
+@container app (max-width:1039px){
+  .cols__side .side{box-shadow:inset 0 0 0 1px var(--line)}
+  .go{position:relative}
+}
+
+/* ====================== YANINDAKILER ====================== */
+.group{display:grid;gap:7px}
+.person{overflow:hidden;border-radius:var(--r-md);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);transition:box-shadow .16s}
+.person--open{box-shadow:inset 0 0 0 1px var(--navy-400)}
+.person__head{
+  display:flex;align-items:center;gap:11px;width:100%;
+  padding:12px 14px;border:0;background:transparent;text-align:left;
+  transition:background .14s;
+}
+button.person__head:hover{background:var(--navy-50)}
+.person--self .person__head{background:var(--sunken)}
+.person__no{
+  display:grid;place-items:center;flex:0 0 26px;width:26px;height:26px;
+  border-radius:var(--r-xs);background:var(--navy-900);color:#fff;
+  font-family:var(--font-display);font-weight:700;font-size:12px;
+}
+.person--self .person__no{background:var(--gold);color:var(--navy-950)}
+.person__id{flex:1 1 auto;min-width:0}
+.person__name{display:block;font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:-.01em;color:var(--navy-900);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person__sub{display:block;margin-top:1px;font-size:11.5px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.person__flag{flex:0 0 auto;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:600;background:#FBF1DC;color:#86600B}
+.person__flag--ok{background:#E2F2EB;color:#0C6B4D}
+.person__flag--quiet{background:var(--navy-100);color:var(--navy-700)}
+.person__chev{flex:0 0 auto;color:var(--ink-3);transition:transform .22s}
+.person--open .person__chev{transform:rotate(180deg);color:var(--navy-700)}
+.person__panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .24s ease}
+.person--open .person__panel{grid-template-rows:1fr}
+.person__in{overflow:hidden;min-height:0}
+.fields{display:grid;gap:10px;grid-template-columns:1fr;padding:12px 14px 14px;border-top:1px solid var(--line)}
+@container app (min-width:560px){ .fields{grid-template-columns:1fr 1fr} }
+.field{display:grid;gap:4px;min-width:0}
+.field--wide{grid-column:1/-1}
+.field label{font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;color:var(--ink-3)}
+.field input{
+  width:100%;padding:9px 11px;border:0;border-radius:var(--r-sm);
+  background:var(--sunken);box-shadow:inset 0 0 0 1px transparent;
+  font:inherit;font-size:14px;color:var(--ink);
+  transition:box-shadow .14s,background .14s;
+}
+.field input::placeholder{color:var(--ink-3)}
+.field input:focus{outline:none;background:var(--surface);box-shadow:inset 0 0 0 1.5px var(--navy-600)}
+.person__foot{grid-column:1/-1;display:flex;justify-content:flex-end}
+.btn-step{
+  padding:9px 16px;border:0;border-radius:var(--r-sm);
+  background:var(--sunken);font-size:13px;font-weight:600;color:var(--navy-900);
+  transition:background .14s,color .14s;
+}
+.btn-step:hover{background:var(--navy-900);color:#fff}
+
+/* ====================== ANA SAYFA ====================== */
+.hero{
+  position:relative;overflow:hidden;
+  display:grid;gap:18px;padding:22px;
+  background:linear-gradient(145deg,var(--navy-800),var(--navy-950));
+  color:#fff;
+  clip-path:polygon(0 0, calc(100% - 26px) 0, 100% 26px, 100% 100%, 26px 100%, 0 calc(100% - 26px));
+}
+@container app (min-width:700px){ .hero{grid-template-columns:1fr auto;align-items:center;padding:26px 28px} }
+.hero__k{font-size:10px;font-weight:700;letter-spacing:.17em;text-transform:uppercase;color:var(--gold)}
+.hero__t{margin:9px 0 0;font-family:var(--font-display);font-weight:800;font-size:clamp(22px,4.4cqi,31px);line-height:1.05;letter-spacing:-.033em;font-variant-numeric:tabular-nums}
+.hero__m{margin-top:8px;font-size:13.5px;line-height:1.5;color:rgba(255,255,255,.64)}
+.hero__act{display:flex;flex-wrap:wrap;gap:8px}
+.btn-gold{
+  padding:12px 20px;border:0;background:var(--gold);color:var(--navy-950);
+  font-family:var(--font-display);font-weight:700;font-size:14px;
+  clip-path:polygon(0 0, calc(100% - 11px) 0, 100% 11px, 100% 100%, 11px 100%, 0 calc(100% - 11px));
+  transition:background .14s;
+}
+.btn-gold:hover{background:var(--gold-hi)}
+.btn-ghost-w{padding:12px 18px;border:0;border-radius:var(--r-sm);background:rgba(255,255,255,.12);color:#fff;font-size:13.5px;font-weight:600;transition:background .14s}
+.btn-ghost-w:hover{background:rgba(255,255,255,.22)}
+
+/* "Su an" paneli: bos ekrani SUSLE degil BILGIYLE dolduruyor */
+.now{overflow:hidden;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.now__head{display:flex;align-items:center;gap:9px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.now__dot{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(18,128,92,.15)}
+.now__t{font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:-.01em;color:var(--navy-900)}
+.now__sub{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.gauge{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.gauge:last-child{border-bottom:0}
+.gauge__icon{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:var(--r-sm);background:var(--sunken);color:var(--navy-700)}
+.gauge__icon svg{width:17px;height:17px}
+.gauge__n{min-width:0;flex:1}
+.gauge__k{font-size:12.5px;color:var(--ink-2)}
+.gauge__bar{height:5px;margin-top:5px;border-radius:999px;background:var(--navy-100);overflow:hidden}
+.gauge__bar i{display:block;height:100%;border-radius:999px;background:var(--ok)}
+.gauge__v{font-family:var(--font-display);font-weight:800;font-size:19px;letter-spacing:-.03em;font-variant-numeric:tabular-nums;color:var(--navy-900)}
+
+.ann{display:flex;gap:11px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.ann:last-child{border-bottom:0}
+.ann__dot{flex:0 0 7px;width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--gold)}
+.ann__t{font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:-.01em;color:var(--navy-900)}
+.ann__b{max-width:68ch;margin-top:3px;font-size:12.5px;line-height:1.5;color:var(--ink-2)}
+.panel{overflow:hidden;border-radius:var(--r-lg);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+.panel__head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line)}
+.panel__t{margin:0;font-family:var(--font-display);font-weight:700;font-size:14px;letter-spacing:-.01em;color:var(--navy-900)}
+.panel__n{margin-left:auto;font-size:12px;color:var(--ink-3)}
+
+/* ====================== ORTAK ====================== */
+.screen[hidden]{display:none}
+:where(button,input,a):focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){ *{transition:none!important} }
+</style>
+</head>
+<body>
+
+<header class="mock">
+  <div class="mock__brand">HRÜ Espor · v3</div>
+
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="mock__label">Ekran</span>
+    <div class="seg" id="segScreen">
+      <button type="button" data-s="booking" aria-pressed="true">Randevu al</button>
+      <button type="button" data-s="home" aria-pressed="false">Ana sayfa</button>
+    </div>
+  </div>
+
+  <div style="display:flex;align-items:center;gap:10px">
+    <span class="mock__label">Genişlik</span>
+    <div class="seg" id="segWidth">
+      <button type="button" data-w="390" aria-pressed="false">Telefon</button>
+      <button type="button" data-w="820" aria-pressed="false">Tablet</button>
+      <button type="button" data-w="1280" aria-pressed="true">Masaüstü</button>
+    </div>
+  </div>
+</header>
+
+<div class="stagewrap">
+<div class="stage" id="stage">
+<div class="app" id="app">
+<div class="shell">
+
+  <aside class="rail">
+    <div class="brand">
+      <div class="brand__mark">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 3h4l-3 18H3L6 3Zm10 0h4l-3 18h-4l3-18ZM8.83 10h6l-.66 4h-6l.66-4Z"/></svg>
+      </div>
+      <div>
+        <div class="brand__name">HRÜ Espor Merkezi</div>
+        <div class="brand__sub">Randevu sistemi</div>
+      </div>
+    </div>
+
+    <div class="rail__head">Menü</div>
+    <button class="navitem" type="button" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+      Ana sayfa
+    </button>
+    <button class="navitem" type="button" data-nav="booking" aria-current="page">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+      Randevu al
+    </button>
+    <button class="navitem" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+      Randevularım
+    </button>
+    <button class="navitem" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="m3 17 5-4 4 3 3-2 6 4"/></svg>
+      Galeri
+    </button>
+
+    <div class="rail__head">Yönetim</div>
+    <button class="navitem" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 11l2 2 4-4"/></svg>
+      Randevular
+      <span class="navitem__badge">3</span>
+    </button>
+    <button class="navitem" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+      Cihazlar
+    </button>
+
+    <div class="rail__foot">
+      <button class="navitem" type="button">
+        <span class="avatar">AŞ</span>
+        <span style="min-width:0">
+          <span style="display:block;font-size:13.5px;font-weight:600;color:var(--ink)">Aydın Şahin</span>
+          <span style="display:block;font-size:11.5px;color:var(--ink-3)">Süper yönetici</span>
+        </span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main">
+    <header class="topbar">
+      <div class="brand__mark" style="width:32px;height:32px;flex:0 0 32px;border-radius:10px">
+        <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M6 3h4l-3 18H3L6 3Zm10 0h4l-3 18h-4l3-18ZM8.83 10h6l-.66 4h-6l.66-4Z"/></svg>
+      </div>
+      <div style="font-family:var(--font-display);font-weight:700;font-size:14.5px;letter-spacing:-.01em">HRÜ Espor Merkezi</div>
+      <span class="avatar" style="margin-left:auto">AŞ</span>
+    </header>
+
+    <main class="content">
+
+      <!-- =================== RANDEVU AL =================== -->
+      <section class="screen" id="screen-booking">
+        <h1 class="page-title">Randevu al</h1>
+        <p class="page-sub">Cihazını seç, kaç kişi geleceğini söyle, sonra günün üzerinden saatini işaretle.</p>
+
+        <div class="cols" style="margin-top:26px">
+          <div class="cols__main">
+
+            <div class="sec" style="margin-top:0">
+              <div class="sec__head">
+                <span class="sec__n">1</span>
+                <h2 class="sec__t">Cihaz ve kişi</h2>
+              </div>
+
+              <div class="picks" id="picks">
+                <button class="pick" type="button" data-d="pc" aria-pressed="true">
+                  <span class="pick__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7M12 16.5v4"/></svg></span>
+                  <span><span class="pick__name">Bilgisayar</span><span class="pick__meta">10 istasyon</span></span>
+                </button>
+                <button class="pick" type="button" data-d="console" aria-pressed="false">
+                  <span class="pick__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M7 11h4M9 9v4M15.5 10.5h.01M17.5 12.5h.01"/><path d="M6.8 6.5h10.4a4 4 0 0 1 3.9 3.1l1 4.6c.5 2.2-1.9 3.8-3.6 2.4l-1.9-1.5H7.4l-1.9 1.5c-1.7 1.4-4.1-.2-3.6-2.4l1-4.6a4 4 0 0 1 3.9-3.1Z"/></svg></span>
+                  <span><span class="pick__name">PlayStation</span><span class="pick__meta">1 konsol · PS5</span></span>
+                </button>
+              </div>
+
+              <div class="count">
+                <div class="stepper">
+                  <button type="button" id="pMinus" aria-label="Kişi sayısını azalt">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/></svg>
+                  </button>
+                  <span class="stepper__val" id="pVal" aria-live="polite">1 kişi</span>
+                  <button type="button" id="pPlus" aria-label="Kişi sayısını artır">
+                    <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                  </button>
+                </div>
+                <p class="count__need" id="pNeed"><b>1 bilgisayar</b> gerekiyor</p>
+              </div>
+            </div>
+
+            <div class="sec">
+              <div class="sec__head">
+                <span class="sec__n">2</span>
+                <h2 class="sec__t">Gün ve saat</h2>
+                <span class="sec__hint">Başlangıca, sonra bitişe dokun</span>
+              </div>
+
+              <!-- Gun seridi, tarih satiri ve saat kutulari TEK bir
+                   yuzeyde. v1'de ucu de ayri kartti, sayfa kutu yigini
+                   gibi duruyordu. -->
+
+              <div class="board">
+                <div class="board__days">
+                  <div class="days" id="dayStrip" role="group" aria-label="Gün seç"></div>
+                </div>
+
+                <div class="board__bar">
+                  <span class="board__date" id="dayTitle">26 Kasım 2026, Perşembe</span>
+                  <div class="legend">
+                    <span><i style="background:var(--ok)"></i> Bol</span>
+                    <span><i style="background:var(--warn)"></i> Azalıyor</span>
+                    <span><i style="background:var(--full)"></i> Dolu</span>
+                  </div>
+                </div>
+
+                <div class="hrs" id="hrs"></div>
+              </div>
+
+              <p class="page-sub" style="font-size:12.5px;margin-top:10px">
+                Kutudaki küçük bölmelerin her biri bir cihaz; dolu olanlar
+                o saatte kullanılıyor demektir. Altındaki sayı dolu/toplam.
+              </p>
+            </div>
+
+            <div class="sec" id="partySec" hidden>
+              <div class="sec__head">
+                <span class="sec__n">4</span>
+                <h2 class="sec__t">Yanındakiler</h2>
+                <span class="sec__hint" id="partyCount"></span>
+              </div>
+              <div class="group" id="party"></div>
+            </div>
+          </div>
+
+          <aside class="cols__side">
+            <div class="side">
+              <div class="side__head">Seçimin</div>
+              <div class="side__body" id="sideBody"></div>
+            </div>
+          </aside>
+        </div>
+      </section>
+
+      <!-- =================== ANA SAYFA =================== -->
+      <section class="screen" id="screen-home" hidden>
+        <h1 class="page-title">Merhaba Aydın</h1>
+        <p class="page-sub">HRÜ Espor Merkezi randevu sistemi.</p>
+
+        <div class="cols" style="margin-top:24px">
+          <div class="cols__main" style="display:grid;gap:16px">
+
+            <div class="hero">
+              <div>
+                <div class="hero__k">Yaklaşan randevun</div>
+                <div class="hero__t">30 Kasım Pazartesi · 20.00–23.00</div>
+                <div class="hero__m">
+                  2 bilgisayar · 2 kişi · 3 saat · PC-01, PC-02<br>
+                  Onaylandı · 4 gün sonra başlıyor
+                </div>
+              </div>
+              <div class="hero__act">
+                <button class="btn-ghost-w" type="button">Detay</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel__head">
+                <h2 class="panel__t">Duyurular</h2>
+                <span class="panel__n">2 aktif</span>
+              </div>
+              <div class="ann">
+                <span class="ann__dot"></span>
+                <div>
+                  <div class="ann__t">Kış dönemi turnuvası kayıtları açıldı</div>
+                  <p class="ann__b">Valorant ve FC 26 branşlarında takım kayıtları 20 Aralık'a kadar sürüyor. Kayıt için merkezdeki görevliye başvur.</p>
+                </div>
+              </div>
+              <div class="ann">
+                <span class="ann__dot"></span>
+                <div>
+                  <div class="ann__t">PS5 kolu değişti</div>
+                  <p class="ann__b">İkinci kol onarımdan geldi, PlayStation randevularında iki kişilik oyunlar tekrar mümkün.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <aside class="cols__side" style="display:grid;gap:14px">
+            <div class="now">
+              <div class="now__head">
+                <span class="now__dot"></span>
+                <span class="now__t">Merkez şu an açık</span>
+                <span class="now__sub">24 saat</span>
+              </div>
+
+              <div class="gauge">
+                <span class="gauge__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg></span>
+                <span class="gauge__n">
+                  <span class="gauge__k">Boş bilgisayar</span>
+                  <span class="gauge__bar"><i style="width:70%"></i></span>
+                </span>
+                <span class="gauge__v">7<span style="font-size:13px;color:var(--ink-3)">/10</span></span>
+              </div>
+
+              <div class="gauge">
+                <span class="gauge__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M6.8 6.5h10.4a4 4 0 0 1 3.9 3.1l1 4.6c.5 2.2-1.9 3.8-3.6 2.4l-1.9-1.5H7.4l-1.9 1.5c-1.7 1.4-4.1-.2-3.6-2.4l1-4.6a4 4 0 0 1 3.9-3.1Z"/></svg></span>
+                <span class="gauge__n">
+                  <span class="gauge__k">PlayStation</span>
+                  <span class="gauge__bar"><i style="width:0%;background:var(--full)"></i></span>
+                </span>
+                <span class="gauge__v" style="color:var(--full)">0<span style="font-size:13px;color:var(--ink-3)">/1</span></span>
+              </div>
+
+              <div class="gauge">
+                <span class="gauge__icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
+                <span class="gauge__n">
+                  <span class="gauge__k">İlk tamamen boş saat</span>
+                  <span class="gauge__bar" style="background:transparent"></span>
+                </span>
+                <span class="gauge__v">02.00</span>
+              </div>
+            </div>
+
+            <button class="btn-gold" type="button" style="width:100%" data-nav="booking">Randevu al</button>
+          </aside>
+        </div>
+      </section>
+
+    </main>
+
+    <nav class="tabbar">
+      <button type="button" data-nav="home">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1v-9.5Z"/></svg>
+        Ana sayfa
+      </button>
+      <button type="button" data-nav="booking" aria-current="page">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+        Randevu al
+      </button>
+      <button type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 6h16M4 12h16M4 18h10"/></svg>
+        Randevularım
+      </button>
+      <button type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/></svg>
+        Galeri
+      </button>
+    </nav>
+  </div>
+</div>
+</div>
+</div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const app = document.getElementById('app');
+  const stage = document.getElementById('stage');
+
+  function wireSeg(id, cb){
+    const box = document.getElementById(id);
+    box.addEventListener('click', e => {
+      const b = e.target.closest('button');
+      if (!b) return;
+      [...box.querySelectorAll('button')].forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+      cb(b);
+    });
+  }
+
+  wireSeg('segWidth', b => stage.style.setProperty('--stage-w', b.dataset.w + 'px'));
+  wireSeg('segScreen', b => showScreen(b.dataset.s));
+
+  function showScreen(name){
+    ['booking','home'].forEach(s => { document.getElementById('screen-' + s).hidden = (s !== name); });
+    document.querySelectorAll('[data-nav]').forEach(n => {
+      if (n.dataset.nav === name) n.setAttribute('aria-current','page');
+      else n.removeAttribute('aria-current');
+    });
+    document.querySelectorAll('#segScreen button').forEach(b =>
+      b.setAttribute('aria-pressed', String(b.dataset.s === name)));
+    stage.scrollIntoView({block:'start', behavior:'smooth'});
+  }
+  document.querySelectorAll('[data-nav]').forEach(n =>
+    n.addEventListener('click', () => showScreen(n.dataset.nav)));
+
+  /* ---------- gun seridi ---------- */
+  const DOW = ['Paz','Pzt','Sal','Çar','Per','Cum','Cmt'];
+  const MON = ['Oca','Şub','Mar','Nis','May','Haz','Tem','Ağu','Eyl','Eki','Kas','Ara'];
+  const MONF = ['Ocak','Şubat','Mart','Nisan','Mayıs','Haziran','Temmuz','Ağustos','Eylül','Ekim','Kasım','Aralık'];
+  const DAYF = ['Pazar','Pazartesi','Salı','Çarşamba','Perşembe','Cuma','Cumartesi'];
+  const base = new Date(2026, 10, 26);
+  const load = ['ok','ok','tight','ok','full','tight','ok'];
+
+  let activeDate = base;
+  const strip = document.getElementById('dayStrip');
+
+  for (let i = 0; i < 7; i++){
+    const d = new Date(base); d.setDate(base.getDate() + i);
+    const today = i === 0, first = d.getDate() === 1;
+
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'day';
+    b.setAttribute('aria-pressed', String(today));
+    b.setAttribute('aria-label', d.getDate() + ' ' + MONF[d.getMonth()] + ' ' + DAYF[d.getDay()]);
+    b.innerHTML =
+      '<span class="day__dow' + (today || first ? ' day__dow--mark' : '') + '">' +
+        (today ? 'Bugün' : first ? MON[d.getMonth()] : DOW[d.getDay()]) + '</span>' +
+      '<span class="day__num">' + String(d.getDate()).padStart(2,'0') + '</span>' +
+      '<span class="day__bar' + (load[i]==='tight'?' day__bar--tight':load[i]==='full'?' day__bar--full':'') + '"></span>';
+
+    b.addEventListener('click', () => {
+      strip.querySelectorAll('.day').forEach(x => x.setAttribute('aria-pressed','false'));
+      b.setAttribute('aria-pressed','true');
+      activeDate = d;
+      document.getElementById('dayTitle').textContent =
+        d.getDate() + ' ' + MONF[d.getMonth()] + ' ' + d.getFullYear() + ', ' + DAYF[d.getDay()];
+      selection = [];
+      renderHours(); renderSide();
+    });
+    strip.appendChild(b);
+  }
+
+  /* ---------- saat kutulari ---------- */
+  const TOTAL = 10;
+  const BUSY = [1,0,0,0,0,0, 1,2,3,4,2,3, 5,6,4,7,8,9, 10,9,6,4,2,1];
+  const NOW_H = 9;
+
+  let selection = [];
+  let persons = 1;
+  let deviceType = 'pc';
+
+  const need = () => Math.max(1, Math.ceil(persons / (deviceType === 'pc' ? 1 : 4)));
+  const totalFor = () => deviceType === 'pc' ? TOTAL : 1;
+  const busyFor = h => deviceType === 'pc' ? BUSY[h] : (BUSY[h] > 7 ? 1 : 0);
+
+  const hrs = document.getElementById('hrs');
+
+  function renderHours(){
+    hrs.innerHTML = '';
+
+    for (let h = 0; h < 24; h++){
+      const total = totalFor(), busy = busyFor(h), free = total - busy;
+      const past = h < NOW_H;
+      const can = !past && free >= need();
+
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.disabled = !can;
+      b.className = 'hr' + (free === 0 ? ' hr--full' : free < need() + 2 ? ' hr--tight' : '');
+      b.setAttribute('aria-pressed', String(selection.includes(h)));
+      b.setAttribute('aria-label',
+        String(h).padStart(2,'0') + '.00 – ' + String((h+1)%24).padStart(2,'0') + '.00, ' +
+        free + ' cihaz boş' + (can ? '' : ' (seçilemez)'));
+
+      const isStart = selection.length > 1 && h === Math.min(...selection);
+      const isEnd = selection.length > 1 && h === Math.max(...selection);
+
+      // Her pim BIR cihaz. 10 bilgisayar -> 10 pim, dolu olanlar renkli.
+      let pips = '';
+      for (let i = 0; i < total; i++) pips += '<i' + (i < busy ? ' class="on"' : '') + '></i>';
+
+      b.innerHTML =
+        (isStart ? '<span class="hr__edge">Baş</span>' : isEnd ? '<span class="hr__edge">Bit</span>' : '') +
+        '<span class="hr__top">' +
+          '<span class="hr__h">' + String(h).padStart(2,'0') +
+            '<span class="hr__h2">–' + String((h+1)%24).padStart(2,'0') + '</span></span>' +
+          (h === NOW_H ? '<span class="hr__now" title="şu an"></span>' : '') +
+        '</span>' +
+        '<span class="hr__pips">' + pips + '</span>' +
+        '<span class="hr__c">' + busy + '/' + total + '</span>';
+
+      b.addEventListener('click', () => pick(h));
+      hrs.appendChild(b);
+    }
+
+    // Ertesi gune tasan saatler (merkez 24 saat acik)
+    const br = document.createElement('div');
+    br.className = 'hrs__break';
+    br.textContent = '27 Kasım Cuma — ertesi gün';
+    hrs.appendChild(br);
+
+    for (let h = 0; h < 5; h++){
+      const total = totalFor();
+      let pips = '';
+      for (let i = 0; i < total; i++) pips += '<i></i>';
+
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'hr';
+      b.setAttribute('aria-pressed','false');
+      b.innerHTML =
+        '<span class="hr__top"><span class="hr__h">' + String(h).padStart(2,'0') +
+          '<span class="hr__h2">–' + String(h+1).padStart(2,'0') + '</span></span></span>' +
+        '<span class="hr__pips">' + pips + '</span>' +
+        '<span class="hr__c">0/' + total + '</span>';
+      hrs.appendChild(b);
+    }
+  }
+
+  function pick(h){
+    if (selection.length === 0 || selection.length > 1) selection = [h];
+    else if (selection[0] === h) selection = [];
+    else {
+      const a = Math.min(selection[0], h), z = Math.max(selection[0], h);
+      selection = [];
+      for (let i = a; i <= z && selection.length < 6; i++) selection.push(i);
+    }
+    renderHours(); renderSide();
+  }
+
+  /* ---------- sag kolon ---------- */
+  const sideBody = document.getElementById('sideBody');
+
+  function renderSide(){
+    const has = selection.length > 0;
+    let todo = null;
+    if (!partyAllDone()) todo = 'Yanındakilerin bilgilerini tamamla';
+    else if (!ruleOk) todo = 'Kullanım kuralını onayla';
+
+    const d = activeDate;
+    const dateLine = d.getDate() + ' ' + MONF[d.getMonth()] + ' ' + DAYF[d.getDay()];
+
+    let top;
+    if (has){
+      const a = Math.min(...selection), z = (Math.max(...selection) + 1) % 24;
+      top = '<div class="side__range">' + String(a).padStart(2,'0') + '.00 – ' + String(z).padStart(2,'0') + '.00</div>' +
+            '<div class="side__date">' + dateLine + '</div>';
+    } else {
+      top = '<div class="side__empty">Henüz saat seçmedin. Günün üzerinden başlangıç saatine, sonra bitiş saatine dokun.</div>';
+    }
+
+    const facts = has ? (
+      '<div class="facts">' +
+        '<div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg> Süre <b>' + selection.length + ' saat</b></div>' +
+        '<div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg> Cihaz <b>' + need() + '</b></div>' +
+        '<div class="fact"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/></svg> Kişi <b>' + persons + '</b></div>' +
+      '</div>') : '';
+
+    sideBody.innerHTML = top + facts +
+      '<label class="rule">' +
+        '<input class="rule__box" type="checkbox" id="ruleBox"' + (ruleOk ? ' checked' : '') + '>' +
+        '<span class="rule__t"><b>Temizlikten sorumluyum</b>Masayı, kulaklığı ve çevreni bulduğun gibi bırak. Grup randevusunda bu sorumluluk herkese aittir.</span>' +
+      '</label>' +
+      '<button class="go" type="button"' + (has && !todo ? '' : ' disabled') + '>Talebi gönder</button>' +
+      (has && todo ? '<div class="go__todo">' + todo + '</div>' : '');
+
+    document.getElementById('ruleBox').addEventListener('change', e => {
+      ruleOk = e.target.checked;
+      renderSide();
+    });
+  }
+
+  let ruleOk = false;
+
+  /* ---------- yanindakiler ---------- */
+  const FIELDS = [
+    ['first','Ad','Mehmet'], ['last','Soyad','Yıldız'],
+    ['dept','Bölüm','Bilgisayar Mühendisliği'], ['no','Öğrenci no','2101090045'],
+    ['phone','Telefon','05xx xxx xx xx'],
+  ];
+  const partySec = document.getElementById('partySec');
+  const partyBox = document.getElementById('party');
+  const partyCount = document.getElementById('partyCount');
+
+  let party = [];
+  let builtFor = -1;
+  let openIdx = -1;
+
+  const done = i => FIELDS.every(([k]) => ((party[i] && party[i][k]) || '').length > 1);
+  const partyAllDone = () => party.every((_, i) => done(i));
+
+  function counter(){
+    partyCount.textContent = party.length
+      ? party.filter((_, i) => done(i)).length + '/' + party.length + ' tamam' : '';
+  }
+
+  function head(el, i){
+    const p = party[i] || {};
+    const full = [p.first, p.last].filter(Boolean).join(' ');
+    el.querySelector('.person__name').textContent = full || ((i + 2) + '. kişi');
+    el.querySelector('.person__sub').textContent = [p.dept, p.no].filter(Boolean).join(' · ') || 'Bilgileri gir';
+    const f = el.querySelector('.person__flag');
+    f.textContent = done(i) ? 'Tamam' : 'Eksik';
+    f.classList.toggle('person__flag--ok', done(i));
+  }
+
+  function paintOpen(){
+    partyBox.querySelectorAll('.person[data-i]').forEach(el => {
+      const on = Number(el.dataset.i) === openIdx;
+      el.classList.toggle('person--open', on);
+      el.querySelector('.person__head').setAttribute('aria-expanded', String(on));
+    });
+  }
+
+  function openPerson(i){
+    openIdx = i;
+    paintOpen();
+    if (i < 0) return;
+    const el = partyBox.querySelector('.person[data-i="' + i + '"]');
+    el.querySelector('input').focus({preventScroll:true});
+    setTimeout(() => el.scrollIntoView({behavior:'smooth', block:'nearest'}), 80);
+  }
+
+  function buildParty(){
+    const n = Math.max(0, persons - 1);
+    party.length = n;
+    for (let i = 0; i < n; i++) if (!party[i]) party[i] = {};
+
+    partySec.hidden = n === 0;
+    if (n === 0){ builtFor = 0; counter(); return; }
+    if (builtFor === n){ counter(); return; }
+    builtFor = n;
+
+    partyBox.innerHTML =
+      '<div class="person person--self"><div class="person__head">' +
+        '<span class="person__no">1</span>' +
+        '<span class="person__id"><span class="person__name">Aydın Şahin</span>' +
+        '<span class="person__sub">Bilgisayar Mühendisliği · 2101090045</span></span>' +
+        '<span class="person__flag person__flag--quiet">Sen</span>' +
+      '</div></div>';
+
+    for (let i = 0; i < n; i++){
+      const el = document.createElement('div');
+      el.className = 'person';
+      el.dataset.i = i;
+      el.innerHTML =
+        '<button class="person__head" type="button" aria-expanded="false">' +
+          '<span class="person__no">' + (i + 2) + '</span>' +
+          '<span class="person__id"><span class="person__name"></span><span class="person__sub"></span></span>' +
+          '<span class="person__flag"></span>' +
+          '<svg class="person__chev" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m6 9 6 6 6-6"/></svg>' +
+        '</button>' +
+        '<div class="person__panel"><div class="person__in"><div class="fields">' +
+          FIELDS.map(([k, l, ph]) =>
+            '<div class="field' + (k === 'phone' ? ' field--wide' : '') + '">' +
+              '<label for="f' + i + k + '">' + l + '</label>' +
+              '<input id="f' + i + k + '" data-k="' + k + '" type="text" placeholder="' + ph + '">' +
+            '</div>').join('') +
+          '<div class="person__foot"><button class="btn-step" type="button" data-next>' +
+            (i === n - 1 ? 'Bitti' : 'Sonraki kişi') + '</button></div>' +
+        '</div></div></div>';
+
+      el.querySelectorAll('input').forEach(inp => {
+        inp.value = party[i][inp.dataset.k] || '';
+        inp.addEventListener('input', () => {
+          party[i][inp.dataset.k] = inp.value.trim();
+          head(el, i); counter(); renderSide();
+        });
+      });
+
+      el.querySelector('.person__head').addEventListener('click', () => openPerson(openIdx === i ? -1 : i));
+      el.querySelector('[data-next]').addEventListener('click', () => openPerson(i + 1 < n ? i + 1 : -1));
+
+      head(el, i);
+      partyBox.appendChild(el);
+    }
+
+    openIdx = party.findIndex((_, i) => !done(i));
+    paintOpen();
+    counter();
+  }
+
+  /* ---------- cihaz ve kisi ---------- */
+  document.getElementById('picks').addEventListener('click', e => {
+    const b = e.target.closest('.pick');
+    if (!b) return;
+    document.querySelectorAll('.pick').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    deviceType = b.dataset.d;
+    selection = [];
+    renderPeople(); renderHours(); renderSide();
+  });
+
+  const pVal = document.getElementById('pVal');
+  const pNeed = document.getElementById('pNeed');
+  const pMinus = document.getElementById('pMinus');
+  const pPlus = document.getElementById('pPlus');
+
+  function renderPeople(){
+    const max = deviceType === 'pc' ? 10 : 4;
+    persons = Math.min(persons, max);
+    pVal.textContent = persons + ' kişi';
+    pMinus.disabled = persons <= 1;
+    pPlus.disabled = persons >= max;
+    pNeed.innerHTML = '<b>' + need() + (deviceType === 'pc' ? ' bilgisayar' : ' konsol') + '</b> gerekiyor';
+    buildParty();
+  }
+
+  pMinus.addEventListener('click', () => { persons = Math.max(1, persons - 1); selection = []; renderPeople(); renderHours(); renderSide(); });
+  pPlus .addEventListener('click', () => { persons += 1; selection = []; renderPeople(); renderHours(); renderSide(); });
+
+  stage.style.setProperty('--stage-w','1280px');
+  renderPeople();
+  renderHours();
+  renderSide();
+})();
+</script>
+</body>
+</html>

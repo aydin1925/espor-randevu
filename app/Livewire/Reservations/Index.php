@@ -178,6 +178,28 @@ class Index extends Component
                 ],
             )->all(),
             'deadlineHours' => (int) Setting::get('cancellation_deadline_hours', 2),
+            'counts' => $this->counts(),
         ]);
+    }
+
+    /**
+     * Filtre ciplerinin yanindaki sayilar.
+     *
+     * Tek sorguda toplayip "gecmis = toplam - yaklasan" demek mumkundu,
+     * ama bilerek yapmadim: sayilar listeyle AYNI kosulu kullanmali.
+     * Ayri bir ifade yazarsak ikisi zamanla birbirinden ayrilabilir ve
+     * cipte 3 yazarken listede 2 kayit cikar.
+     *
+     * @return array{all: int, upcoming: int, past: int}
+     */
+    private function counts(): array
+    {
+        $mine = fn () => Reservation::query()->where('user_id', Auth::id());
+
+        return [
+            'all' => $mine()->count(),
+            'upcoming' => $mine()->where('ends_at', '>=', now())->count(),
+            'past' => $mine()->where('ends_at', '<', now())->count(),
+        ];
     }
 }

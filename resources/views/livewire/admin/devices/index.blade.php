@@ -1,60 +1,89 @@
-<div class="flex flex-col gap-6">
+@php
+    use App\Enums\DeviceStatus;
+
+    $openCount = $devices->where('status', DeviceStatus::Active)->count();
+    $downCount = $devices->count() - $openCount;
+@endphp
+
+<div class="esp flex flex-col gap-6">
+
     <div>
-        <flux:heading size="xl">Cihazlar</flux:heading>
-        <flux:text class="mt-1">
+        <h1 class="font-display text-3xl font-bold text-navy-900 dark:text-white">Cihazlar</h1>
+        <p class="mt-1 max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
             Merkezdeki bilgisayar ve konsollar. Bakımda veya pasif olan cihazlara randevu verilmez.
-        </flux:text>
+        </p>
     </div>
 
     @if ($savedMessage)
         <flux:callout variant="success" icon="check-circle" :heading="$savedMessage" />
     @endif
 
-    <flux:table>
-        <flux:table.columns>
-            <flux:table.column>Kod</flux:table.column>
-            <flux:table.column>Tür</flux:table.column>
-            <flux:table.column>Kapasite</flux:table.column>
-            <flux:table.column>Durum</flux:table.column>
-            <flux:table.column>Açıklama</flux:table.column>
-            <flux:table.column></flux:table.column>
-        </flux:table.columns>
+    <div class="stats">
+        <div class="stat">
+            <div class="stat__k">Toplam cihaz</div>
+            <div class="stat__v">{{ $devices->count() }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat__k">Randevuya açık</div>
+            <div class="stat__v">{{ $openCount }}</div>
+        </div>
+        {{-- Vurgu yalnizca ilgilenilmesi gereken sayida: sifirsa
+             kutu da sessiz kaliyor. --}}
+        <div @class(['stat', 'stat--accent' => $downCount > 0])>
+            <div class="stat__k">Kapalı</div>
+            <div class="stat__v">{{ $downCount }}</div>
+        </div>
+    </div>
 
-        <flux:table.rows>
-            @foreach ($devices as $device)
-                <flux:table.row :key="$device->id">
-                    <flux:table.cell class="font-medium">{{ $device->code }}</flux:table.cell>
+    {{-- Tablo yerine kutu izgarasi. Tabloda her sutun esit onemdeydi
+         ve 375px'te son sutun ("Durumu degistir") kirpiliyordu; burada
+         sorulan tek soru "hangi makine kapali" ve cevabi sol kenarin
+         renginde. Kutunun tamami dugme, hedef buyuk. --}}
+    <div class="fleet">
+        @foreach ($devices as $device)
+            @php
+                $tone = match ($device->status) {
+                    DeviceStatus::Active => 'ok',
+                    DeviceStatus::Maintenance => 'pending',
+                    DeviceStatus::Inactive => 'done',
+                };
+            @endphp
 
-                    <flux:table.cell>{{ $device->type->label() }}</flux:table.cell>
+            <button
+                type="button"
+                @class([
+                    'rig',
+                    'rig--down' => $device->status === DeviceStatus::Maintenance,
+                    'rig--off' => $device->status === DeviceStatus::Inactive,
+                ])
+                wire:key="dev-{{ $device->id }}"
+                wire:click="edit({{ $device->id }})"
+                aria-label="{{ $device->code }} durumunu değiştir"
+            >
+                <span class="rig__top">
+                    <span class="rig__code">{{ $device->code }}</span>
 
-                    <flux:table.cell>{{ $device->capacity }} kişi</flux:table.cell>
+                    {{-- Aktif cihazda rozet YOK. On tane yesil rozet,
+                         onemli olan iki turuncuyu bastiriyordu; "sorunsuz"
+                         zaten sol kenarin rengi ve rozetin yoklugu. --}}
+                    @if ($device->status !== DeviceStatus::Active)
+                        <span class="status status--{{ $tone }}"><i></i> {{ $device->status->label() }}</span>
+                    @endif
+                </span>
 
-                    <flux:table.cell>
-                        <flux:badge
-                            size="sm"
-                            :color="match ($device->status) {
-                                \App\Enums\DeviceStatus::Active => 'green',
-                                \App\Enums\DeviceStatus::Maintenance => 'amber',
-                                \App\Enums\DeviceStatus::Inactive => 'zinc',
-                            }"
-                        >
-                            {{ $device->status->label() }}
-                        </flux:badge>
-                    </flux:table.cell>
+                <span class="rig__meta">
+                    {{ $device->type->label() }} · {{ $device->capacity }} kişi
+                    @if ($device->name)
+                        · {{ $device->name }}
+                    @endif
+                </span>
 
-                    <flux:table.cell class="text-zinc-500">
-                        {{ $device->status_note ?: '—' }}
-                    </flux:table.cell>
-
-                    <flux:table.cell class="text-end">
-                        <flux:button size="sm" variant="ghost" wire:click="edit({{ $device->id }})">
-                            Durumu değiştir
-                        </flux:button>
-                    </flux:table.cell>
-                </flux:table.row>
-            @endforeach
-        </flux:table.rows>
-    </flux:table>
+                @if ($device->status_note)
+                    <span class="rig__note">{{ $device->status_note }}</span>
+                @endif
+            </button>
+        @endforeach
+    </div>
 
     <flux:modal name="device-status" class="md:w-96">
         <form wire:submit="save" class="space-y-6">

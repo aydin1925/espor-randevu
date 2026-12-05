@@ -1,21 +1,14 @@
-<div class="flex flex-col gap-6">
+@php
+    use App\Enums\ReservationStatus;
+@endphp
 
-    <div class="flex flex-wrap items-end justify-between gap-3">
-        <div>
-            <flux:heading size="xl">Randevular</flux:heading>
-            <flux:text class="mt-1">
-                @if ($pendingCount > 0)
-                    {{ $pendingCount }} talep onay bekliyor.
-                @else
-                    Bekleyen talep yok.
-                @endif
-            </flux:text>
-        </div>
+<div class="esp flex flex-col gap-6">
 
-        <flux:select wire:model.live="filter" class="max-w-48">
-            <flux:select.option value="pending">Bekleyenler</flux:select.option>
-            <flux:select.option value="all">Tümü</flux:select.option>
-        </flux:select>
+    <div>
+        <h1 class="font-display text-3xl font-bold text-navy-900 dark:text-white">Randevular</h1>
+        <p class="mt-1 max-w-lg text-sm text-zinc-600 dark:text-zinc-400">
+            Bekleyen talepleri karara bağla. Her işlem loga yazılır.
+        </p>
     </div>
 
     @if ($message)
@@ -26,112 +19,154 @@
         <flux:callout variant="danger" icon="exclamation-triangle" :heading="$errorMessage" />
     @endif
 
-    @forelse ($reservations as $reservation)
-        <div class="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+    <div class="stats">
+        <div class="stat stat--accent">
+            <div class="stat__k">Bekleyen talep</div>
+            <div class="stat__v">{{ $pendingCount }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat__k">Bugün onaylı</div>
+            <div class="stat__v">{{ $todayCount }}</div>
+        </div>
+        <div class="stat">
+            <div class="stat__k">Kapalı cihaz</div>
+            <div class="stat__v">{{ $offlineDevices }}</div>
+        </div>
+    </div>
 
-            <div class="flex flex-wrap items-start justify-between gap-3">
-                <div>
-                    <div class="flex items-center gap-2">
-                        <span class="text-sm text-zinc-500">#{{ $reservation->id }}</span>
-                        <flux:badge size="sm" :color="match ($reservation->status) {
-                            \App\Enums\ReservationStatus::Pending => 'amber',
-                            \App\Enums\ReservationStatus::Approved => 'green',
-                            \App\Enums\ReservationStatus::Rejected => 'red',
-                            default => 'zinc',
-                        }">{{ $reservation->status->label() }}</flux:badge>
+    <div class="chips" role="group" aria-label="Talepleri filtrele">
+        @foreach ([['pending', 'Bekleyenler', $pendingCount], ['all', 'Tümü', $allCount]] as [$value, $label, $count])
+            <button
+                type="button"
+                class="chip"
+                wire:click="$set('filter', '{{ $value }}')"
+                aria-pressed="{{ $filter === $value ? 'true' : 'false' }}"
+            >
+                {{ $label }} <b>{{ $count }}</b>
+            </button>
+        @endforeach
+    </div>
+
+    <div class="reqs">
+        @forelse ($reservations as $reservation)
+            @php
+                $status = $reservation->status;
+                $isOpen = $status === ReservationStatus::Pending;
+                $tone = match ($status) {
+                    ReservationStatus::Pending => 'pending',
+                    ReservationStatus::Approved => 'ok',
+                    ReservationStatus::Rejected, ReservationStatus::NoShow => 'no',
+                    default => 'done',
+                };
+                $owner = collect([
+                    $reservation->user?->department,
+                    $reservation->user?->student_no,
+                    $reservation->user?->email,
+                ])->filter()->implode(' · ');
+            @endphp
+
+            <article @class(['req', 'req--open' => $isOpen]) wire:key="rez-{{ $reservation->id }}">
+                <div class="req__top">
+                    <div class="req__who">
+                        <div class="req__name">
+                            {{ $reservation->user?->name ?? '—' }}
+                            <span class="req__id">#{{ $reservation->id }}</span>
+                        </div>
+                        <div class="req__dept">{{ $owner }}</div>
                     </div>
 
-                    <div class="mt-1 text-base font-medium">
-                        {{ $reservation->starts_at->format('d.m.Y H:i') }} – {{ $reservation->ends_at->format('H:i') }}
-                        <span class="text-sm font-normal text-zinc-500">
-                            · {{ $reservation->hourCount() }} saat
-                        </span>
-                    </div>
+                    <div class="req__act">
+                        <span class="status status--{{ $tone }}"><i></i> {{ $status->label() }}</span>
 
-                    <div class="mt-1 text-sm text-zinc-500">
-                        {{ $reservation->user?->name ?? '—' }} · {{ $reservation->user?->email }}
-                        @if ($reservation->user?->department)
-                            · {{ $reservation->user->department }}
+                        @if ($isOpen)
+                            <button type="button" class="btn-ok" wire:click="approve({{ $reservation->id }})">
+                                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                                Onayla
+                            </button>
+                            <button type="button" class="btn-no" wire:click="startReject({{ $reservation->id }})">
+                                Reddet
+                            </button>
                         @endif
                     </div>
                 </div>
 
-                @if ($reservation->status === \App\Enums\ReservationStatus::Pending)
-                    <div class="flex gap-2">
-                        <flux:button size="sm" variant="primary" wire:click="approve({{ $reservation->id }})">
-                            Onayla
-                        </flux:button>
-                        <flux:button size="sm" variant="ghost" wire:click="startReject({{ $reservation->id }})">
-                            Reddet
-                        </flux:button>
-                    </div>
-                @endif
-            </div>
+                <div class="req__when">
+                    <span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>
+                        {{ $reservation->starts_at->translatedFormat('d F') }} ·
+                        <b>{{ $reservation->starts_at->format('H.i') }}–{{ $reservation->ends_at->format('H.i') }}</b>
+                    </span>
 
-            <div class="mt-3 grid gap-3 border-t border-zinc-200 pt-3 text-sm sm:grid-cols-3 dark:border-zinc-700">
-                <div>
-                    <div class="text-zinc-500">Cihaz</div>
-                    <div class="mt-0.5">
-                        {{ $reservation->device_count }} × {{ $reservation->device_type->label() }}
+                    <span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+                        {{ $reservation->hourCount() }} saat
+                    </span>
+
+                    <span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="2.5" y="4" width="19" height="12.5" rx="2"/><path d="M8.5 20.5h7"/></svg>
+                        {{ $reservation->device_count }} {{ $reservation->device_type->label() }}
                         @if ($reservation->slots->isNotEmpty())
-                            <span class="text-zinc-500">
+                            <span class="tabular-nums text-zinc-400">
                                 ({{ $reservation->slots->pluck('device.code')->unique()->sort()->implode(', ') }})
                             </span>
                         @endif
+                    </span>
+
+                    <span>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 20a6 6 0 0 1 12 0"/></svg>
+                        {{ $reservation->person_count }} kişi
+                    </span>
+
+                    <span class="text-zinc-400">Talep: {{ $reservation->created_at->format('d.m.Y H:i') }}</span>
+                </div>
+
+                @if ($reservation->people->isNotEmpty())
+                    <div class="note">
+                        <b>Yanındakiler</b>
+                        <ul class="mt-1 grid gap-0.5">
+                            @foreach ($reservation->people as $person)
+                                @php
+                                    $detail = collect([$person->department, $person->student_no, $person->phone])
+                                        ->filter()->implode(' · ');
+                                @endphp
+                                <li>
+                                    {{ $person->fullName() }}@if ($detail) <span class="opacity-75">· {{ $detail }}</span>@endif
+                                    @if ($person->is_external)
+                                        <flux:badge size="sm" color="zinc">misafir</flux:badge>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
                     </div>
-                </div>
+                @endif
 
-                <div>
-                    <div class="text-zinc-500">Kişi</div>
-                    <div class="mt-0.5">{{ $reservation->person_count }} kişi</div>
-                </div>
+                @if ($reservation->student_note)
+                    <div class="note">
+                        <b>Öğrencinin notu:</b> {{ $reservation->student_note }}
+                    </div>
+                @endif
 
-                <div>
-                    <div class="text-zinc-500">Talep zamanı</div>
-                    <div class="mt-0.5">{{ $reservation->created_at->format('d.m.Y H:i') }}</div>
-                </div>
+                @if ($reservation->reject_reason)
+                    <div class="note note--warn">
+                        <b>Ret gerekçesi:</b> {{ $reservation->reject_reason }}
+                        @if ($reservation->decidedBy)
+                            — {{ $reservation->decidedBy->name }}
+                        @endif
+                    </div>
+                @endif
+            </article>
+        @empty
+            <div class="empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                <b>{{ $filter === 'pending' ? 'Bekleyen talep yok' : 'Gösterilecek randevu yok' }}</b>
+                <span>
+                    {{ $filter === 'pending'
+                        ? 'Her şey karara bağlanmış. Geçmişe bakmak için Tümü sekmesine geç.'
+                        : 'Henüz hiç randevu talebi gelmemiş.' }}
+                </span>
             </div>
-
-            @if ($reservation->people->isNotEmpty())
-                <div class="mt-3 border-t border-zinc-200 pt-3 dark:border-zinc-700">
-                    <div class="text-sm text-zinc-500">Yanındakiler</div>
-                    <ul class="mt-1 space-y-0.5 text-sm">
-                        @foreach ($reservation->people as $person)
-                            <li>
-                                {{ $person->fullName() }}
-                                @if ($person->department)
-                                    <span class="text-zinc-500">· {{ $person->department }}</span>
-                                @endif
-                                @if ($person->phone)
-                                    <span class="text-zinc-500">· {{ $person->phone }}</span>
-                                @endif
-                                @if ($person->is_external)
-                                    <flux:badge size="sm" color="zinc">misafir</flux:badge>
-                                @endif
-                            </li>
-                        @endforeach
-                    </ul>
-                </div>
-            @endif
-
-            @if ($reservation->student_note)
-                <div class="mt-3 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-700">
-                    <span class="text-zinc-500">Not:</span> {{ $reservation->student_note }}
-                </div>
-            @endif
-
-            @if ($reservation->reject_reason)
-                <div class="mt-3 border-t border-zinc-200 pt-3 text-sm dark:border-zinc-700">
-                    <span class="text-zinc-500">Ret gerekçesi:</span> {{ $reservation->reject_reason }}
-                    @if ($reservation->decidedBy)
-                        <span class="text-zinc-500">— {{ $reservation->decidedBy->name }}</span>
-                    @endif
-                </div>
-            @endif
-        </div>
-    @empty
-        <flux:text class="py-10 text-center">Gösterilecek randevu yok.</flux:text>
-    @endforelse
+        @endforelse
+    </div>
 
     @if ($reservations->hasPages())
         <flux:pagination :paginator="$reservations" />
