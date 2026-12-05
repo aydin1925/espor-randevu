@@ -16,6 +16,7 @@ return Application::configure(basePath: dirname(__DIR__))
             'staff' => App\Http\Middleware\EnsureUserIsStaff::class,
             'profile.complete' => App\Http\Middleware\EnsureProfileIsComplete::class,
             'idle.timeout' => App\Http\Middleware\EnsureSessionIsNotIdle::class,
+            'availability.declared' => App\Http\Middleware\EnsureAvailabilityIsDeclared::class,
         ]);
 
         // Guvenlik basliklari her yanitta bulunmali, bu yuzden rota

@@ -25,9 +25,49 @@ class Setting extends Model
 
     public static function put(string $key, mixed $value): void
     {
-        static::where('key', $key)->update([
-            'value' => is_bool($value) ? ($value ? '1' : '0') : (string) $value,
+        $normalized = is_bool($value) ? ($value ? '1' : '0') : (string) $value;
+
+        $setting = static::where('key', $key)->first();
+
+        if ($setting) {
+            $setting->update(['value' => $normalized]);
+
+            return;
+        }
+
+        /*
+         * Anahtar tabloda yoksa eskiden bu cagri SESSIZCE hicbir sey
+         * yapmiyordu: where()->update() sifir satir gunceller, hata
+         * vermez. Yani yeni bir ayar ekleyip seeder'i canlida calistirmayi
+         * unutmak "kaydedildi" diyen ama hicbir sey kaydetmeyen bir ekran
+         * demekti. Satir yoksa olusturuluyor.
+         */
+        static::create([
+            'key' => $key,
+            'value' => $normalized,
+            'type' => match (true) {
+                is_bool($value) => 'bool',
+                is_int($value) => 'int',
+                default => 'string',
+            },
         ]);
+    }
+
+    /**
+     * Bir grubun tum degerleri, TEK sorguda: ['contact_email' => '...'].
+     *
+     * Footer bes ayri Setting::get() cagirsaydi her sayfa gorunumunde bes
+     * sorgu ederdi. Ayar sayisi arttikca o sayi da artardi; grup bazinda
+     * okumak sabit tutuyor.
+     *
+     * @return array<string, mixed>
+     */
+    public static function allInGroup(string $group): array
+    {
+        return static::where('group', $group)
+            ->get()
+            ->mapWithKeys(fn (self $setting): array => [$setting->key => $setting->typedValue()])
+            ->all();
     }
 
     public function typedValue(): mixed

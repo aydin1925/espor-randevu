@@ -1,5 +1,6 @@
 <?php
 
+use App\Services\AvailabilityWindow;
 use Illuminate\Support\Facades\Schedule;
 
 /*
@@ -33,4 +34,30 @@ Schedule::command('reservations:complete-finished')
 // trafik en dusuk, yedek alma sirasindaki yavaslama kimseyi etkilemez.
 Schedule::command('backup:database')
     ->dailyAt('03:00')
+    ->withoutOverlapping();
+
+/*
+ * Nobet cizelgesi.
+ *
+ * Sira onemli: hatirlatma CUMA aksami gidiyor, taslak PAZAR aksami
+ * uretiliyor. Arada iki gun var ki hatirlatmayi alan kisi bos
+ * saatlerini girecek zamani bulsun; taslak once uretilse hatirlatma
+ * bir ise yaramazdi.
+ *
+ * Taslak yayinlanmiyor: yayinlamak randevu saatlerini daralttigi icin
+ * karar insanda kaliyor. Yonetici pazartesi sabahina kadar bakip
+ * Cizelge ekranindan yayinliyor.
+ */
+// Saat AvailabilityWindow'dan geliyor: hatirlatma maili ile panel
+// kilidi ayni anda baslamali. Iki yere elle yazilsaydi biri
+// degistiginde mail cuma 19:00'da gidip kilit baska bir saatte
+// baslardi - kullanici once engeli gorur, sebebini sonra ogrenirdi.
+Schedule::command('shifts:remind')
+    ->fridays()
+    ->at(AvailabilityWindow::OPENS_AT)
+    ->withoutOverlapping();
+
+Schedule::command('shifts:draft')
+    ->sundays()
+    ->at('18:00')
     ->withoutOverlapping();

@@ -40,6 +40,17 @@ class ReservationException extends RuntimeException
         return new self(sprintf('%s günü saat %02d:00 için merkez kapalı.', $date, $hour));
     }
 
+    /**
+     * Ana salter kapali.
+     *
+     * centerClosed'dan ayri bir mesaj: "su gun su saat kapali" demek,
+     * baska bir saat denemeye davet eder. Burada denenecek bir saat yok.
+     */
+    public static function centerNotAcceptingRequests(): self
+    {
+        return new self('Merkez şu anda randevuya kapalı.');
+    }
+
     public static function quotaExceeded(int $quotaHours): self
     {
         return new self("Günlük {$quotaHours} saatlik randevu hakkını aşıyorsun.");
