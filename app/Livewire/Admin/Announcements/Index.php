@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin\Announcements;
 
 use App\Models\Announcement;
-use App\Models\Reservation;
 use App\Services\ActivityLogger;
 use Flux\Flux;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -33,7 +32,7 @@ class Index extends Component
 
     public function create(): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('announcement.publish');
 
         $this->reset('editingId', 'title', 'body', 'startsAt', 'endsAt');
         $this->isActive = true;
@@ -45,7 +44,7 @@ class Index extends Component
 
     public function edit(int $announcementId): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('announcement.publish');
 
         $announcement = Announcement::findOrFail($announcementId);
 
@@ -63,7 +62,7 @@ class Index extends Component
 
     public function save(ActivityLogger $logger): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('announcement.publish');
 
         $validated = $this->validate([
             'title' => ['required', 'string', 'max:150'],
@@ -110,7 +109,7 @@ class Index extends Component
     /** Yayindan kaldirir ama SILMEZ: gecmis duyuru kaydi kalsin. */
     public function toggle(int $announcementId, ActivityLogger $logger): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('announcement.publish');
 
         $announcement = Announcement::findOrFail($announcementId);
         $announcement->update(['is_active' => ! $announcement->is_active]);
@@ -130,7 +129,7 @@ class Index extends Component
 
     public function render(): View
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('announcement.publish');
 
         return view('livewire.admin.announcements.index', [
             'announcements' => Announcement::with('createdBy')->latest()->get(),

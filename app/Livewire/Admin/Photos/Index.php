@@ -4,7 +4,6 @@ namespace App\Livewire\Admin\Photos;
 
 use App\Exceptions\ImageUploadException;
 use App\Models\Photo;
-use App\Models\Reservation;
 use App\Services\ActivityLogger;
 use App\Services\ImageUploader;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
@@ -30,7 +29,7 @@ class Index extends Component
 
     public function save(ImageUploader $uploader, ActivityLogger $logger): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('gallery.manage');
 
         $this->message = '';
         $this->errorMessage = '';
@@ -75,7 +74,7 @@ class Index extends Component
 
     public function toggle(int $photoId, ActivityLogger $logger): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('gallery.manage');
 
         $photo = Photo::findOrFail($photoId);
         $photo->update(['is_active' => ! $photo->is_active]);
@@ -93,7 +92,7 @@ class Index extends Component
     /** Silme hem kaydi hem DOSYAYI kaldirir, yoksa diskte coplenir. */
     public function delete(int $photoId, ImageUploader $uploader, ActivityLogger $logger): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('gallery.manage');
 
         $photo = Photo::findOrFail($photoId);
 
@@ -112,7 +111,7 @@ class Index extends Component
 
     public function move(int $photoId, int $direction): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('gallery.manage');
 
         $photo = Photo::findOrFail($photoId);
 
@@ -132,7 +131,7 @@ class Index extends Component
 
     public function render(): View
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('gallery.manage');
 
         return view('livewire.admin.photos.index', [
             'photos' => Photo::orderBy('sort_order')->orderBy('id')->get(),

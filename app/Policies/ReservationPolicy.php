@@ -2,8 +2,8 @@
 
 namespace App\Policies;
 
+use App\Enums\Ability;
 use App\Models\Reservation;
-use App\Models\Setting;
 use App\Models\User;
 
 class ReservationPolicy
@@ -14,7 +14,15 @@ class ReservationPolicy
         return $user->isStaff();
     }
 
-    /** Ogrenci kendi randevusunu, personel her randevuyu gorebilir. */
+    /**
+     * Ogrenci kendi randevusunu, personel her randevuyu gorebilir.
+     *
+     * Personelin gordugu sey randevunun tamami: ogrencinin adi, telefonu
+     * ve numarasi dahil. Kapida "randevum var" diyen kisiyi dogrulamak
+     * moderatorun isi oldugu icin bu bilgiler role gore kisilmiyor.
+     * KVKK aydinlatma metninde "verilerinize kimler erisir" satiri bu
+     * uc rolu de kapsamak zorunda.
+     */
     public function view(User $user, Reservation $reservation): bool
     {
         return $user->isStaff() || $reservation->user_id === $user->id;
@@ -26,7 +34,7 @@ class ReservationPolicy
     }
 
     /**
-     * Onay/ret YETKISI: sadece personel.
+     * Onay/ret YETKISI.
      *
      * Talebin hala bekleyip beklemedigi bilerek buraya konmaz. Yetki
      * "kim oldugun" sorusudur, durum "neyin oldugu" sorusu. Ikisi ayni
@@ -36,12 +44,12 @@ class ReservationPolicy
      */
     public function decide(User $user, Reservation $reservation): bool
     {
-        return $user->isStaff();
+        return $user->hasAbility(Ability::DecideReservation);
     }
 
     /**
-     * Iptal YETKISI: personel her randevuyu, ogrenci yalnizca kendi
-     * randevusunu iptal edebilir.
+     * Iptal YETKISI: yetkili personel her randevuyu, ogrenci yalnizca
+     * kendi randevusunu iptal edebilir.
      *
      * Son iptal suresi ve randevunun sonuclanmis olmasi burada KONTROL
      * EDILMEZ; onlar durum sorusudur ve ReservationService'te ele alinir.
@@ -50,6 +58,7 @@ class ReservationPolicy
      */
     public function cancel(User $user, Reservation $reservation): bool
     {
-        return $user->isStaff() || $reservation->user_id === $user->id;
+        return $user->hasAbility(Ability::CancelReservation)
+            || $reservation->user_id === $user->id;
     }
 }

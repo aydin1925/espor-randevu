@@ -3,7 +3,6 @@
 namespace App\Livewire\Admin\Feedbacks;
 
 use App\Models\Feedback;
-use App\Models\Reservation;
 use App\Services\ActivityLogger;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Support\Facades\Auth;
@@ -29,7 +28,7 @@ class Index extends Component
 
     public function moderate(int $feedbackId, string $status, ActivityLogger $logger): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('feedback.moderate');
 
         if (! in_array($status, ['approved', 'hidden'], true)) {
             return;
@@ -58,7 +57,7 @@ class Index extends Component
 
     public function render(): View
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('feedback.moderate');
 
         $query = Feedback::with(['user', 'reservation', 'moderatedBy'])->latest();
 
@@ -71,6 +70,10 @@ class Index extends Component
             'pendingCount' => Feedback::pending()->count(),
             'average' => round((float) Feedback::approved()->avg('rating'), 1),
             'approvedCount' => Feedback::approved()->count(),
+            // Filtre cipleri sayiyi da gosteriyor: yoneticinin
+            // "gizlenende bir sey var mi" diye tiklamasi gerekmesin.
+            'hiddenCount' => Feedback::where('status', 'hidden')->count(),
+            'allCount' => Feedback::count(),
         ]);
     }
 }

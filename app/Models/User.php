@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\Ability;
 use App\Enums\UserRole;
 use Database\Factories\UserFactory;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
@@ -90,10 +91,24 @@ class User extends Authenticatable implements MustVerifyEmail, PasskeyUser
         return $this->role === UserRole::SuperAdmin;
     }
 
-    /** Yonetim paneline girebilen roller (superadmin + admin). */
+    /** Yonetim paneline girebilen roller (superadmin + admin + moderator). */
     public function isStaff(): bool
     {
         return $this->role->isStaff();
+    }
+
+    /**
+     * Tek yetki kapisi. Politikalar, Livewire bilesenleri ve Gate
+     * tanimlari hep buradan geciyor.
+     *
+     * is_active kontrolu bilerek BURADA: askiya alinmis bir personelin
+     * yalnizca panele girisini kapatmak yetmez, arka kapidan gelen bir
+     * Livewire cagrisi da yetkisiz kalmali. Tek kapi oldugu icin bu
+     * kural her yere kendiliginden uygulaniyor.
+     */
+    public function hasAbility(Ability $ability): bool
+    {
+        return $this->is_active && $this->role->can($ability);
     }
 
     /**
