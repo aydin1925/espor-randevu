@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
@@ -30,30 +30,70 @@
                 </flux:sidebar.group>
 
                 @if (auth()->user()->isStaff())
+                    {{-- Her baglanti kendi yetkisine bagli: moderatorun
+                         goremeyecegi bir ekranin adi menude de durmasin.
+                         Yetki adlari Ability enum'undan geliyor; Gate
+                         tanimlari AppServiceProvider icinde dongu ile
+                         olusuyor, yani enum'a eklenen her yetki burada
+                         da kullanilabilir hale geliyor. --}}
                     <flux:sidebar.group :heading="__('Yönetim')" class="grid">
-                        <flux:sidebar.item icon="clipboard-document-check" :href="route('panel.reservations.index')" :current="request()->routeIs('panel.reservations.*')" wire:navigate>
-                            {{ __('Randevular') }}
-                        </flux:sidebar.item>
+                        @can('reservation.decide')
+                            <flux:sidebar.item icon="clipboard-document-check" :href="route('panel.reservations.index')" :current="request()->routeIs('panel.reservations.*')" wire:navigate>
+                                {{ __('Randevular') }}
+                            </flux:sidebar.item>
+                        @endcan
 
-                        <flux:sidebar.item icon="computer-desktop" :href="route('panel.devices.index')" :current="request()->routeIs('panel.devices.*')" wire:navigate>
-                            {{ __('Cihazlar') }}
-                        </flux:sidebar.item>
+                        @can('device.status')
+                            <flux:sidebar.item icon="computer-desktop" :href="route('panel.devices.index')" :current="request()->routeIs('panel.devices.*')" wire:navigate>
+                                {{ __('Cihazlar') }}
+                            </flux:sidebar.item>
+                        @endcan
 
-                        <flux:sidebar.item icon="calendar" :href="route('panel.calendar.index')" :current="request()->routeIs('panel.calendar.*')" wire:navigate>
-                            {{ __('Takvim') }}
-                        </flux:sidebar.item>
+                        @can('calendar.manage')
+                            <flux:sidebar.item icon="calendar" :href="route('panel.calendar.index')" :current="request()->routeIs('panel.calendar.*')" wire:navigate>
+                                {{ __('Takvim') }}
+                            </flux:sidebar.item>
+                        @endcan
 
-                        <flux:sidebar.item icon="megaphone" :href="route('panel.announcements.index')" :current="request()->routeIs('panel.announcements.*')" wire:navigate>
-                            {{ __('Duyurular') }}
-                        </flux:sidebar.item>
+                        @can('availability.declare')
+                            <flux:sidebar.item icon="clock" :href="route('panel.availability.index')" :current="request()->routeIs('panel.availability.*')" wire:navigate>
+                                {{ __('Boş saatlerim') }}
+                            </flux:sidebar.item>
 
-                        <flux:sidebar.item icon="photo" :href="route('panel.photos.index')" :current="request()->routeIs('panel.photos.*')" wire:navigate>
-                            {{ __('Galeri yönetimi') }}
-                        </flux:sidebar.item>
+                            <flux:sidebar.item icon="table-cells" :href="route('panel.schedule.index')" :current="request()->routeIs('panel.schedule.*')" wire:navigate>
+                                {{ __('Nöbet çizelgesi') }}
+                            </flux:sidebar.item>
+                        @endcan
 
-                        <flux:sidebar.item icon="star" :href="route('panel.feedbacks.index')" :current="request()->routeIs('panel.feedbacks.*')" wire:navigate>
-                            {{ __('Geri bildirimler') }}
-                        </flux:sidebar.item>
+                        @can('announcement.publish')
+                            <flux:sidebar.item icon="megaphone" :href="route('panel.announcements.index')" :current="request()->routeIs('panel.announcements.*')" wire:navigate>
+                                {{ __('Duyurular') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('gallery.manage')
+                            <flux:sidebar.item icon="photo" :href="route('panel.photos.index')" :current="request()->routeIs('panel.photos.*')" wire:navigate>
+                                {{ __('Galeri yönetimi') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('feedback.moderate')
+                            <flux:sidebar.item icon="star" :href="route('panel.feedbacks.index')" :current="request()->routeIs('panel.feedbacks.*')" wire:navigate>
+                                {{ __('Geri bildirimler') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('user.manage.moderator')
+                            <flux:sidebar.item icon="users" :href="route('panel.users.index')" :current="request()->routeIs('panel.users.*')" wire:navigate>
+                                {{ __('Kullanıcılar') }}
+                            </flux:sidebar.item>
+                        @endcan
+
+                        @can('settings.manage')
+                            <flux:sidebar.item icon="adjustments-horizontal" :href="route('panel.system-settings.index')" :current="request()->routeIs('panel.system-settings.*')" wire:navigate>
+                                {{ __('Sistem ayarları') }}
+                            </flux:sidebar.item>
+                        @endcan
                     </flux:sidebar.group>
                 @endif
             </flux:sidebar.nav>
@@ -76,9 +116,12 @@
             <flux:spacer />
 
             <flux:dropdown position="top" align="end">
+                {{-- Mobil basliktaki tek kimlik dugmesi. aria-label olmadan
+                     ekran okuyucu sadece "button" diyordu. --}}
                 <flux:profile
                     :initials="auth()->user()->initials()"
                     icon-trailing="chevron-down"
+                    aria-label="Hesap menüsü"
                 />
 
                 <flux:menu>

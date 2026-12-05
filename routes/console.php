@@ -22,6 +22,31 @@ use Illuminate\Support\Facades\Schedule;
 |
 */
 
+/*
+ * Kuyruk islerini bosaltir.
+ *
+ * Butun bildirimler ShouldQueue: randevu onayi/reddi maili, Telegram
+ * mesaji, musaitlik hatirlatmasi, nobet takasi. Yani istek sirasinda
+ * yalnizca jobs tablosuna bir satir yaziliyor; isi yapan ayri bir surec.
+ *
+ * Paylasimli sunucuda surekli calisan bir isci (queue:work daemon)
+ * baslatilamaz, bu yuzden isci dakikada bir baslayip kuyruk bosalinca
+ * kendiliginden cikiyor. Zamanlayiciya konmasinin sebebi: cron zaten
+ * zorunlu, withoutOverlapping() iki iscinin cakismasini engelliyor ve
+ * butun zamanlama tek dosyada kaliyor.
+ *
+ * BU SATIR OLMAZSA hicbir bildirim gitmez ve hata da gorunmez: isler
+ * jobs tablosunda birikir, panelde her sey normal gozukur. Sistemin en
+ * sessiz kirilma noktasi burasi.
+ *
+ * --stop-when-empty : kuyruk bosalinca cik, bir dakika bosa bekleme
+ * --max-time=55     : ne olursa olsun 55 saniyede cik, sonraki cron
+ *                     tetiklemesine yer birak
+ */
+Schedule::command('queue:work --stop-when-empty --max-time=55')
+    ->everyMinute()
+    ->withoutOverlapping();
+
 Schedule::command('reservations:expire-pending')
     ->hourly()
     ->withoutOverlapping();

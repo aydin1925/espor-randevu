@@ -6,6 +6,7 @@ use App\Models\CalendarBlock;
 use App\Models\Device;
 use App\Models\OpeningHour;
 use App\Models\Reservation;
+use App\Models\Setting;
 use App\Services\ActivityLogger;
 use App\Services\CalendarBlockService;
 use Flux\Flux;
@@ -17,7 +18,11 @@ use Livewire\Attributes\Title;
 use Livewire\Component;
 
 /**
- * Calisma takvimi yonetimi: haftalik acilis saatleri ve kapanislar.
+ * Calisma takvimi yonetimi: ana salter, haftalik acilis saatleri, kapanislar.
+ *
+ * Ucu de ayni soruyu daraltiyor - "ogrenci hangi saatleri gorur" - ama
+ * farkli olceklerde: salter su an, saatler her hafta, kapanislar belirli
+ * tarihler. Ayni ekranda durmalarinin sebebi bu.
  *
  * Kapanis eklemek iki adimli: once cakisan randevular sayilir, onay
  * alinirsa kapanis eklenir ve o randevular iptal edilir.
@@ -26,6 +31,9 @@ use Livewire\Component;
 class Index extends Component
 {
     use AuthorizesRequests;
+
+    /** Merkezin ana salteri: randevu talebi aliniyor mu? */
+    public bool $centerOpen = true;
 
     /** @var array<int, array{opens_hour: int|null, closes_hour: int|null, is_closed: bool}> */
     public array $hours = [];
@@ -66,15 +74,66 @@ class Index extends Component
             ];
         }
 
+        $this->centerOpen = (bool) Setting::get('reservations_open', true);
+
         $this->blockStartsOn = now()->toDateString();
         $this->blockEndsOn = now()->toDateString();
+    }
+
+    // ------------------------------------------------------- ana salter
+
+    public function openCenter(ActivityLogger $logger): void
+    {
+        $this->setCenterOpen(true, $logger);
+    }
+
+    public function closeCenter(ActivityLogger $logger): void
+    {
+        $this->setCenterOpen(false, $logger);
+    }
+
+    /**
+     * Salteri cevirir.
+     *
+     * Iki ayri metod var, cunku tek bir toggle() tarayicidan art arda
+     * cagrilabilir ve hangi yone gittigi istege bagli olurdu. Burada
+     * istenen durum acikca yaziliyor; ayni yone iki kez basmak bir sey
+     * degistirmiyor.
+     *
+     * Onaylanmis randevular IPTAL EDILMEZ. Salter yeni talebi durdurur;
+     * var olan randevuyu kaldirmak kapanis eklemenin isi, cunku o
+     * ogrenciye sebep yazilmasini ve mail gitmesini gerektiriyor.
+     */
+    private function setCenterOpen(bool $open, ActivityLogger $logger): void
+    {
+        $this->authorize('center.toggle');
+        $this->clearMessages();
+
+        if ($this->centerOpen === $open) {
+            return;
+        }
+
+        Setting::put('reservations_open', $open);
+        $this->centerOpen = $open;
+
+        $logger->log(
+            action: $open ? 'center.opened' : 'center.closed',
+            description: $open
+                ? 'Merkez randevuya acildi.'
+                : 'Merkez randevuya kapatildi.',
+            actor: Auth::user(),
+        );
+
+        $this->message = $open
+            ? 'Merkez randevuya açıldı. Öğrenciler yeniden talep gönderebilir.'
+            : 'Merkez randevuya kapatıldı. Onaylanmış randevular yerinde duruyor.';
     }
 
     // ------------------------------------------------- calisma saatleri
 
     public function saveHours(ActivityLogger $logger): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('calendar.manage');
         $this->clearMessages();
 
         foreach ($this->hours as $weekday => $values) {
@@ -108,7 +167,7 @@ class Index extends Component
     /** Once cakisan randevulari sayar, varsa onay penceresi acar. */
     public function prepareBlock(CalendarBlockService $blocks): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('calendar.manage');
         $this->clearMessages();
 
         $this->validate([
@@ -146,7 +205,7 @@ class Index extends Component
 
     public function confirmBlock(CalendarBlockService $blocks): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('calendar.manage');
 
         $this->storeBlock($blocks);
 
@@ -170,7 +229,7 @@ class Index extends Component
 
     public function deleteBlock(int $blockId, CalendarBlockService $blocks): void
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('calendar.manage');
         $this->clearMessages();
 
         $block = CalendarBlock::findOrFail($blockId);
@@ -200,7 +259,7 @@ class Index extends Component
 
     public function render(): View
     {
-        $this->authorize('viewAny', Reservation::class);
+        $this->authorize('calendar.manage');
 
         return view('livewire.admin.calendar.index', [
             'weekdays' => self::WEEKDAYS,

@@ -51,6 +51,10 @@ class ReservationService
         $personCount = (int) ($data['person_count'] ?? 1);
         $people = $data['people'] ?? [];
 
+        // Ana salter ILK kontrol: kapaliysa saatin, surenin, kotanin
+        // hicbir onemi yok ve ogrenciye dogru sebebi soylemek gerekiyor.
+        $this->assertCenterAcceptingRequests();
+
         $this->assertValidRange($startsAt, $endsAt);
 
         $slots = $this->availability->expandRange($startsAt, $endsAt);
@@ -73,6 +77,9 @@ class ReservationService
                 'person_count' => $personCount,
                 'status' => ReservationStatus::Pending,
                 'student_note' => $data['student_note'] ?? null,
+                // Onayin HANGI metne verildigini sakliyoruz. Kural metni
+                // degisirse eski onay yeni metni kapsamaz.
+                'rules_version' => $data['rules_version'] ?? null,
                 'expires_at' => now()->addHours((int) Setting::get('pending_expire_hours', 12)),
             ]);
 
@@ -230,6 +237,13 @@ class ReservationService
 
         if ($hours > $max) {
             throw ReservationException::tooLong($max);
+        }
+    }
+
+    private function assertCenterAcceptingRequests(): void
+    {
+        if (! $this->availability->centerIsOpen()) {
+            throw ReservationException::centerNotAcceptingRequests();
         }
     }
 

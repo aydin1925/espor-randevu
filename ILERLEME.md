@@ -1711,6 +1711,58 @@ eklenecek.
 
 ---
 
+### 46 — 05.12.2026 · Canlıya alma hazırlığı: kuyruk işçisi ve dağıtım listesi
+
+**Telegram bildirimi gruba alındı.** `TELEGRAM_CHAT_ID` bir özel sohbete
+bakıyordu (pozitif id), yani yeni randevu bildirimi tek kişiye gidiyordu.
+Yönetici grubu kuruldu, bot eklendi, chat id `getUpdates` üzerinden alındı.
+Gruba göndermek doğru tercih: ekibe yeni biri katıldığında yapılacak tek şey
+onu gruba eklemek — kodda ya da `.env`'de hiçbir şey değişmiyor.
+
+Grup **bilerek süpergruba yükseltildi.** Basit bir grubun id'si, grup bir gün
+süpergruba dönüştüğünde değişiyor (`-100` önekli yeni id) ve eskisi geçersiz
+oluyor. Yükselme kendiliğinden tetiklenebiliyor: herkese açık bağlantı
+tanımlanması, "yeni üyeler geçmişi görsün" ayarı, üye sayısı sınırı.
+`TelegramNotifier` hatayı fırlatmıyor, `Log::warning` yazıp `false` dönüyor —
+yani o an geldiğinde bildirimler **sessizce durur** ve grupta kimse fark
+etmez. Üstelik o anın ne zaman geleceği öngörülemez. Yükseltmeyi şimdi
+kontrollü yapmak id'yi kalıcı kıldı.
+
+**Kuyruk işçisi zamanlayıcıya eklendi.** Sekiz bildirimin tamamı ve Telegram
+işi `ShouldQueue`; istek sırasında yalnızca `jobs` tablosuna satır yazılıyor.
+İşi yapacak süreç olmazsa randevu onaylanır, mail gitmez, Telegram mesajı
+düşmez ve **panelde hiçbir hata görünmez**. Paylaşımlı sunucuda sürekli
+çalışan bir `queue:work` daemon'ı başlatılamadığı için işçi dakikada bir
+başlayıp kuyruk boşalınca kendiliğinden çıkıyor:
+
+```php
+Schedule::command('queue:work --stop-when-empty --max-time=55')
+    ->everyMinute()
+    ->withoutOverlapping();
+```
+
+Ayrı bir cron satırı yerine zamanlayıcıya kondu. Gerekçe: cron zaten zorunlu
+(beş görev ona bağlıydı), `withoutOverlapping()` iki işçinin çakışmasını
+engelliyor ve bütün zamanlama tek dosyada kalıyor. `schedule:list` artık altı
+görev gösteriyor.
+
+**`DAGITIM.md` yazıldı.** Yedi aşamalı kontrol listesi, kodun kendisinden
+çıkarıldı. Başında dört "sessiz kırılma" maddesi var, çünkü dağıtımda
+tehlikeli olan hata veren şeyler değil, hata vermeden yanlış çalışanlar:
+
+1. Kuyruk işçisi yoksa hiçbir bildirim gitmez
+2. `public/hot` canlıya giderse varlıklar `localhost:5173`'ten çekilir
+3. Cron dakikada bir koşmazsa `shifts:remind` (`0 19 * * 5`) hiç çalışmaz
+4. `APP_URL` https değilse passkey tamamen çalışmaz — `relying_party_id` ve
+   `allowed_origins` o değerden türüyor
+
+Dosya olarak tutulmasının sebebi ikinci kurulum: sunucu değişirse ya da işi
+başkası devralırsa liste elde kalıyor.
+
+418 test yeşil, Pint temiz.
+
+---
+
 ### Çalıştırma notu — 502 hatası
 
 Herd'de `espormerkezi.test` **502** verirse: nginx ayakta ama PHP'ye
